@@ -1,0 +1,24 @@
+{# Tarjeta reutilizable. Se usa así:  {% include "tienda/includes/tarjeta_producto.html" with p=producto %} #}
+<a href="{% url 'tienda:detalle' p.slug %}" class="tarjeta">
+  <div class="tarjeta__imagen">
+    {% with foto=p.fotos.all|first %}
+      {% if foto %}
+        <img src="{{ foto.imagen.url }}" alt="{{ p.nombre }}" loading="lazy">
+      {% else %}
+        <div class="tarjeta__sin-foto">Sin foto</div>
+      {% endif %}
+    {% endwith %}
+    {% if p.en_oferta %}<span class="etiqueta etiqueta--oferta">Oferta</span>{% endif %}
+    {% if p.tipo_medida != "ninguna" and p.tipo_medida != "unica" %}
+      <span class="etiqueta etiqueta--probador">Probador</span>
+    {% endif %}
+  </div>
+  <div class="tarjeta__info">
+    <span class="tarjeta__categoria">{{ p.categoria.nombre }}</span>
+    <h3 class="tarjeta__nombre">{{ p.nombre }}</h3>
+    <p class="tarjeta__precio">
+      ${{ p.precio_final|floatformat:"2u" }}
+      {% if p.en_oferta %}<s>${{ p.precio|floatformat:"2u" }}</s>{% endif %}
+    </p>
+  </div>
+</a>

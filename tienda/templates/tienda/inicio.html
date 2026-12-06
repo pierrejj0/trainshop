@@ -1,0 +1,102 @@
+{% extends "tienda/base.html" %}
+{% load static %}
+
+{% block contenido %}
+
+<!-- ============ PORTADA (HERO) ============ -->
+<section class="hero">
+  <div class="contenedor hero__fila">
+    <div class="hero__texto">
+      <p class="hero__pre">Implementos deportivos · Accesorios para gimnasio</p>
+      <h1>ENTRENA CON<br><span>LO MEJOR</span></h1>
+      <p>Guantes, cinturones, straps, rodilleras y más. Encuentra tu talla ideal con nuestro <strong>probador virtual</strong>.</p>
+      <div class="hero__botones">
+        <a href="{% url 'tienda:catalogo' %}" class="boton boton--acento">Ver catálogo</a>
+        <a href="#probador" class="boton boton--borde">Probador virtual</a>
+      </div>
+    </div>
+    <div class="hero__logo">
+      <img src="{% static 'tienda/img/logo.jpg' %}" alt="Train Shop">
+    </div>
+  </div>
+</section>
+
+<!-- ============ CARRUSEL DE DESTACADOS ============ -->
+{% if destacados %}
+<section class="seccion">
+  <div class="contenedor">
+    <div class="seccion__titulo">
+      <h2>Destacados</h2>
+      <a href="{% url 'tienda:catalogo' %}">Ver todo &rarr;</a>
+    </div>
+
+    <div class="swiper carrusel-destacados">
+      <div class="swiper-wrapper">
+        {% for p in destacados %}
+          <div class="swiper-slide">
+            {% include "tienda/includes/tarjeta_producto.html" with p=p %}
+          </div>
+        {% endfor %}
+      </div>
+      <div class="swiper-button-prev"></div>
+      <div class="swiper-button-next"></div>
+      <div class="swiper-pagination"></div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ============ CATEGORÍAS ============ -->
+<section class="seccion seccion--oscura">
+  <div class="contenedor">
+    <div class="seccion__titulo"><h2>Categorías</h2></div>
+    <div class="grid-categorias">
+      {% for cat in categorias_menu %}
+        <a href="{% url 'tienda:catalogo' %}?categoria={{ cat.slug }}" class="categoria-chip">{{ cat.nombre }}</a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ============ PROBADOR VIRTUAL (adelanto) ============ -->
+<section class="seccion" id="probador">
+  <div class="contenedor probador-teaser">
+    <div>
+      <p class="hero__pre">Nuevo</p>
+      <h2>Probador virtual</h2>
+      <p>Ingresa tus medidas una sola vez y te recomendamos la talla ideal de cada producto: cinturones, guantes y ropa deportiva.</p>
+      <ol class="pasos">
+        <li>Elige un producto</li>
+        <li>Pulsa <strong>"Probar virtualmente"</strong></li>
+        <li>Ingresa tus medidas o sube una foto</li>
+        <li>Recibe tu talla recomendada</li>
+      </ol>
+      <span class="boton boton--deshabilitado">Próximamente</span>
+    </div>
+    <div class="silueta-demo" aria-hidden="true">
+      <svg viewBox="0 0 120 260">
+        <circle cx="60" cy="25" r="18"/>
+        <path d="M30 55 h60 l10 70 h-14 l-6-45 v70 h-40 v-70 l-6 45 h-14 z"/>
+        <rect class="zona" x="34" y="120" width="52" height="14" rx="4"/>
+        <path d="M40 175 h18 v80 h-18 z M62 175 h18 v80 h-18 z"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ============ NUEVOS ============ -->
+<section class="seccion">
+  <div class="contenedor">
+    <div class="seccion__titulo">
+      <h2>Lo nuevo</h2>
+      <a href="{% url 'tienda:catalogo' %}">Ver todo &rarr;</a>
+    </div>
+    <div class="grid-productos">
+      {% for p in nuevos %}
+        {% include "tienda/includes/tarjeta_producto.html" with p=p %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% endblock %}

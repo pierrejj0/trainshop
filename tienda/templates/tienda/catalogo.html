@@ -1,0 +1,35 @@
+{% extends "tienda/base.html" %}
+
+{% block titulo %}{% if categoria_actual %}{{ categoria_actual.nombre }}{% else %}Catálogo{% endif %} · Train Shop{% endblock %}
+
+{% block contenido %}
+<section class="seccion">
+  <div class="contenedor">
+    <div class="seccion__titulo">
+      <h1>
+        {% if categoria_actual %}{{ categoria_actual.nombre }}
+        {% elif q %}Resultados para "{{ q }}"
+        {% else %}Catálogo{% endif %}
+      </h1>
+      <span class="contador">{{ productos|length }} producto{{ productos|length|pluralize }}</span>
+    </div>
+
+    {% if categoria_actual or q %}
+      <p><a href="{% url 'tienda:catalogo' %}" class="enlace">&larr; Ver todos los productos</a></p>
+    {% endif %}
+
+    {% if productos %}
+      <div class="grid-productos">
+        {% for p in productos %}
+          {% include "tienda/includes/tarjeta_producto.html" with p=p %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="vacio">
+        <p>No encontramos productos. Prueba con otra búsqueda.</p>
+        <a href="{% url 'tienda:catalogo' %}" class="boton boton--acento">Ver catálogo completo</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

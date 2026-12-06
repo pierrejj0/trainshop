@@ -1,0 +1,113 @@
+{% extends "tienda/base.html" %}
+
+{% block titulo %}{{ producto.nombre }} · Train Shop{% endblock %}
+
+{% block contenido %}
+<section class="seccion">
+  <div class="contenedor">
+    <p class="migas">
+      <a href="{% url 'tienda:inicio' %}">Inicio</a> /
+      <a href="{% url 'tienda:catalogo' %}?categoria={{ producto.categoria.slug }}">{{ producto.categoria.nombre }}</a> /
+      <span>{{ producto.nombre }}</span>
+    </p>
+
+    <div class="detalle">
+      <!-- ============ GALERÍA (carrusel de fotos) ============ -->
+      <div class="detalle__galeria">
+        {% if producto.fotos.all %}
+          <div class="swiper galeria-principal">
+            <div class="swiper-wrapper">
+              {% for foto in producto.fotos.all %}
+                <div class="swiper-slide" data-color="{{ foto.color_id|default:'' }}">
+                  <img src="{{ foto.imagen.url }}" alt="{{ producto.nombre }}{% if foto.color %} - {{ foto.color.nombre }}{% endif %}">
+                </div>
+              {% endfor %}
+            </div>
+            <div class="swiper-button-prev"></div>
+            <div class="swiper-button-next"></div>
+          </div>
+          <div class="swiper galeria-miniaturas">
+            <div class="swiper-wrapper">
+              {% for foto in producto.fotos.all %}
+                <div class="swiper-slide"><img src="{{ foto.imagen.url }}" alt=""></div>
+              {% endfor %}
+            </div>
+          </div>
+        {% else %}
+          <div class="tarjeta__sin-foto detalle__sin-foto">Sin fotos todavía</div>
+        {% endif %}
+      </div>
+
+      <!-- ============ INFORMACIÓN ============ -->
+      <div class="detalle__info">
+        <span class="tarjeta__categoria">{{ producto.categoria.nombre }}</span>
+        <h1>{{ producto.nombre }}</h1>
+        <p class="detalle__precio">
+          ${{ producto.precio_final|floatformat:"2u" }}
+          {% if producto.en_oferta %}<s>${{ producto.precio|floatformat:"2u" }}</s>{% endif %}
+        </p>
+        <p>{{ producto.descripcion }}</p>
+
+        {% if producto.colores.all %}
+          <h4>Color: <span id="color-elegido">{{ producto.colores.all.0.nombre }}</span></h4>
+          <div class="opciones">
+            {% for color in producto.colores.all %}
+              <button type="button" class="color-btn{% if forloop.first %} activo{% endif %}"
+                      style="--c: {{ color.codigo_hex }}"
+                      data-color-id="{{ color.pk }}" data-nombre="{{ color.nombre }}"
+                      title="{{ color.nombre }}"></button>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        {% if producto.tipo_medida != "ninguna" %}
+          <h4>Talla: <span id="talla-elegida">{% if producto.tallas.all|length == 1 %}{{ producto.tallas.all.0.nombre }}{% else %}elige una{% endif %}</span></h4>
+          <div class="opciones">
+            {% for talla in producto.tallas.all %}
+              <button type="button"
+                      class="talla-btn{% if producto.tallas.all|length == 1 %} activo{% endif %}"
+                      data-nombre="{{ talla.nombre }}"
+                      {% if talla.medida_min %}title="{{ talla.medida_min|floatformat }}–{{ talla.medida_max|floatformat }} cm"{% endif %}
+                      {% if talla.stock == 0 %}disabled{% endif %}>{{ talla.nombre }}</button>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <p class="stock {% if producto.stock_total == 0 %}stock--agotado{% endif %}">
+          {% if producto.stock_total > 0 %}&#10004; Disponible{% else %}Agotado{% endif %}
+        </p>
+
+        <div class="detalle__botones">
+          {% if producto.tipo_medida != "ninguna" and producto.tipo_medida != "unica" %}
+            <button type="button" class="boton boton--acento boton--grande" disabled title="Disponible muy pronto">
+              PROBAR VIRTUALMENTE <small>(próximamente)</small>
+            </button>
+          {% endif %}
+          <button type="button" class="boton boton--borde boton--grande" disabled title="Disponible muy pronto">
+            Agregar al carrito <small>(próximamente)</small>
+          </button>
+          <a id="pedir-whatsapp" class="boton boton--whatsapp boton--grande" target="_blank" rel="noopener"
+             data-numero="{{ whatsapp }}" data-producto="{{ producto.nombre }}"
+             data-precio="{{ producto.precio_final|floatformat:'2u' }}"
+             href="https://wa.me/{{ whatsapp }}">
+            Pedir por WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if relacionados %}
+<section class="seccion">
+  <div class="contenedor">
+    <div class="seccion__titulo"><h2>También te puede interesar</h2></div>
+    <div class="grid-productos">
+      {% for p in relacionados %}
+        {% include "tienda/includes/tarjeta_producto.html" with p=p %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}
