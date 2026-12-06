@@ -1,0 +1,142 @@
+{% extends "tienda/base.html" %}
+
+{% block titulo %}Probador virtual · {{ producto.nombre }} · Train Shop{% endblock %}
+
+{% block contenido %}
+<section class="seccion">
+  <div class="contenedor">
+    <p class="migas">
+      <a href="{% url 'tienda:inicio' %}">Inicio</a> /
+      <a href="{% url 'tienda:probador_lista' %}">Probador virtual</a> /
+      <a href="{% url 'tienda:detalle' producto.slug %}">{{ producto.nombre }}</a>
+    </p>
+
+    <div class="probador">
+      <!-- ============ COLUMNA 1: MEDIDAS ============ -->
+      <div class="panel">
+        <p class="hero__pre">Probador virtual</p>
+        <h1 class="probador__titulo">{{ producto.nombre }}</h1>
+
+        {% if resultado and not editar %}
+          <h3>Tus medidas</h3>
+          <ul class="resumen-medidas">
+            <li><span>{{ form.medida.label }}</span><strong>{{ resultado.medida|floatformat:"-1u" }} cm</strong></li>
+            {% if request.session.medidas.estatura %}<li><span>Estatura</span><strong>{{ request.session.medidas.estatura|floatformat:"-1u" }} cm</strong></li>{% endif %}
+            {% if request.session.medidas.peso %}<li><span>Peso</span><strong>{{ request.session.medidas.peso|floatformat:"-1u" }} kg</strong></li>{% endif %}
+          </ul>
+          <p class="ayuda">&#10004; Tus medidas quedan guardadas: puedes probar otros productos sin volver a escribirlas.</p>
+          <div class="acciones-medidas">
+            <a href="?editar=1" class="boton boton--borde">Editar medidas</a>
+            <form method="post" action="{% url 'tienda:borrar_medidas' %}">
+              {% csrf_token %}
+              <input type="hidden" name="volver" value="{% url 'tienda:probador' producto.slug %}">
+              <button type="submit" class="boton boton--texto">Borrar mis medidas</button>
+            </form>
+          </div>
+        {% else %}
+          <p class="ayuda">Ingresa tus medidas y te diremos qué talla te queda mejor.</p>
+          <form method="post" class="form-medidas" novalidate>
+            {% csrf_token %}
+
+            <div class="campo campo--principal">
+              <label for="{{ form.medida.id_for_label }}">{{ form.medida.label }} *</label>
+              {{ form.medida }}
+              <p class="como-medir">&#128207; <strong>¿Cómo medirte?</strong> {{ como_medir }}</p>
+              {% for e in form.medida.errors %}<p class="error">{{ e }}</p>{% endfor %}
+            </div>
+
+            <div class="campos-dobles">
+              <div class="campo">
+                <label for="{{ form.estatura.id_for_label }}">{{ form.estatura.label }}</label>
+                {{ form.estatura }}
+                {% for e in form.estatura.errors %}<p class="error">{{ e }}</p>{% endfor %}
+              </div>
+              <div class="campo">
+                <label for="{{ form.peso.id_for_label }}">{{ form.peso.label }}</label>
+                {{ form.peso }}
+                {% for e in form.peso.errors %}<p class="error">{{ e }}</p>{% endfor %}
+              </div>
+            </div>
+
+            <label class="consentimiento">
+              {{ form.consentimiento }} <span>{{ form.consentimiento.label }}</span>
+            </label>
+            {% for e in form.consentimiento.errors %}<p class="error">{{ e }}</p>{% endfor %}
+
+            <button type="submit" class="boton boton--acento boton--grande">Ver mi talla</button>
+          </form>
+        {% endif %}
+      </div>
+
+      <!-- ============ COLUMNA 2: RESULTADO ============ -->
+      <div class="panel panel--resultado" data-ajuste="{% for t in resultado.detalle %}{% if t.recomendada %}{{ t.estado }}{% endif %}{% endfor %}">
+        {% if resultado %}
+          <p class="recomendacion">Tu talla recomendada es <span id="talla-grande">{{ resultado.talla.nombre }}</span></p>
+          {% if resultado.nota %}<p class="ayuda">{{ resultado.nota }}</p>{% endif %}
+
+          <div class="visual">
+            <!-- Foto del producto (cambia con el color) -->
+            <div class="visual__foto">
+              {% if foto_principal %}<img id="foto-producto" src="{{ foto_principal }}" alt="{{ producto.nombre }}">{% endif %}
+            </div>
+
+            <!-- Silueta: la zona de la medida se pinta según el ajuste -->
+            <div class="visual__silueta">
+              {% include "tienda/includes/silueta.html" %}
+              <p id="estado-texto" class="estado estado--{% for t in resultado.detalle %}{% if t.recomendada %}{{ t.estado }}{% endif %}{% endfor %}">
+                {% for t in resultado.detalle %}{% if t.recomendada %}{{ t.texto }}{% endif %}{% endfor %}
+              </p>
+            </div>
+          </div>
+
+          <!-- Barra de tallas con tu medida marcada -->
+          <h4>Comparar tallas</h4>
+          <div class="barra-tallas">
+            {% for t in resultado.detalle %}
+              <div class="barra-tallas__tramo" style="left: {{ t.izq|floatformat:"2u" }}%; width: {{ t.ancho|floatformat:"2u" }}%">{{ t.nombre }}</div>
+            {% endfor %}
+            <div class="barra-tallas__marcador" style="left: {{ resultado.marcador|floatformat:"2u" }}%">
+              <span>Tú: {{ resultado.medida|floatformat:"-1u" }} cm</span>
+            </div>
+          </div>
+
+          <div class="opciones">
+            {% for t in resultado.detalle %}
+              <button type="button" class="talla-btn talla-probador{% if t.recomendada %} activo{% endif %}"
+                      data-nombre="{{ t.nombre }}" data-estado="{{ t.estado }}" data-texto="{{ t.texto }}"
+                      title="{{ t.rango }}" {% if t.stock == 0 %}data-agotada="1"{% endif %}>
+                {{ t.nombre }}
+              </button>
+            {% endfor %}
+          </div>
+
+          {% if colores %}
+            <h4>Color: <span id="color-elegido">{{ colores.0.nombre }}</span></h4>
+            <div class="opciones">
+              {% for c in colores %}
+                <button type="button" class="color-btn color-probador{% if forloop.first %} activo{% endif %}"
+                        style="--c: {{ c.hex }}" data-nombre="{{ c.nombre }}" data-foto="{{ c.foto|default:'' }}"
+                        title="{{ c.nombre }}"></button>
+              {% endfor %}
+            </div>
+          {% endif %}
+
+          <div class="detalle__botones">
+            <a id="pedir-whatsapp" class="boton boton--whatsapp boton--grande" target="_blank" rel="noopener"
+               data-numero="{{ whatsapp }}" data-producto="{{ producto.nombre }}"
+               data-precio="{{ producto.precio_final|floatformat:'2u' }}" href="https://wa.me/{{ whatsapp }}">
+              Pedir talla <span id="talla-boton">{{ resultado.talla.nombre }}</span> por WhatsApp
+            </a>
+            <a href="{% url 'tienda:probador_lista' %}" class="boton boton--borde boton--grande">Probar otro producto</a>
+          </div>
+        {% else %}
+          <div class="vacio">
+            {% include "tienda/includes/silueta.html" %}
+            <p>Aquí verás tu talla recomendada y cómo te quedaría cada talla.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

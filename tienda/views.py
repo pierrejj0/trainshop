@@ -1,6 +1,10 @@
+from django.contrib import messages
 from django.db.models import Q
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
 
+from . import probador as motor
+from .forms import MedidasForm
 from .models import Categoria, Producto
 
 
@@ -51,3 +55,76 @@ def detalle_producto(request, slug):
     )
     contexto = {"producto": producto, "relacionados": relacionados}
     return render(request, "tienda/detalle.html", contexto)
+
+
+# =========================================================
+#  PROBADOR VIRTUAL
+# =========================================================
+def probador_lista(request):
+    """/probador/ -> productos que se pueden probar."""
+    productos = productos_activos().filter(tipo_medida__in=motor.CLAVE_POR_TIPO.keys())
+    return render(request, "tienda/probador_lista.html", {"productos": productos})
+
+
+def probador(request, slug):
+    producto = get_object_or_404(
+        Producto.objects.prefetch_related("tallas", "colores", "fotos__color"), slug=slug, activo=True
+    )
+    clave = motor.CLAVE_POR_TIPO.get(producto.tipo_medida)
+    if clave is None:  # tomatodos, talla única, etc. no usan probador
+        return redirect("tienda:detalle", slug=slug)
+
+    etiqueta, minimo, maximo, como_medir = motor.MEDIDAS[clave]
+    medidas = request.session.get("medidas", {})  # medidas guardadas de visitas anteriores
+
+    if request.method == "POST":
+        form = MedidasForm(request.POST)
+        form.configurar(etiqueta, minimo, maximo)
+        if form.is_valid():
+            datos = form.cleaned_data
+            medidas[clave] = float(datos["medida"])
+            for extra in ("estatura", "peso"):
+                if datos[extra]:
+                    medidas[extra] = float(datos[extra])
+            request.session["medidas"] = medidas
+            return redirect("tienda:probador", slug=slug)  # patrón Post/Redirect/Get
+    else:
+        form = MedidasForm(initial={
+            "medida": medidas.get(clave),
+            "estatura": medidas.get("estatura"),
+            "peso": medidas.get("peso"),
+            "consentimiento": bool(medidas),
+        })
+        form.configurar(etiqueta, minimo, maximo)
+
+    resultado = motor.recomendar(producto, medidas.get(clave)) if clave in medidas else None
+
+    # Primera foto de cada color (para cambiar de color en el probador)
+    fotos_por_color = {}
+    for foto in producto.fotos.all():
+        fotos_por_color.setdefault(foto.color_id, foto.imagen.url)
+    colores = [
+        {"nombre": c.nombre, "hex": c.codigo_hex, "foto": fotos_por_color.get(c.pk)}
+        for c in producto.colores.all()
+    ]
+    foto_principal = next(iter(fotos_por_color.values()), None)
+
+    contexto = {
+        "producto": producto,
+        "form": form,
+        "clave": clave,
+        "como_medir": como_medir,
+        "resultado": resultado,
+        "colores": colores,
+        "foto_principal": foto_principal,
+        "editar": request.GET.get("editar") == "1",
+    }
+    return render(request, "tienda/probador.html", contexto)
+
+
+@require_POST
+def borrar_medidas(request):
+    """Requisito de privacidad: el cliente puede eliminar sus medidas."""
+    request.session.pop("medidas", None)
+    messages.success(request, "Tus medidas fueron eliminadas.")
+    return redirect(request.POST.get("volver") or "tienda:inicio")

@@ -8,4 +8,7 @@ urlpatterns = [
     path("", views.inicio, name="inicio"),
     path("catalogo/", views.catalogo, name="catalogo"),
     path("producto/<slug:slug>/", views.detalle_producto, name="detalle"),
+    path("probador/", views.probador_lista, name="probador_lista"),
+    path("probador/borrar/", views.borrar_medidas, name="borrar_medidas"),
+    path("probador/<slug:slug>/", views.probador, name="probador"),
 ]

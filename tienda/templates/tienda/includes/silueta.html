@@ -1,0 +1,19 @@
+{# Silueta simple en SVG. La zona que corresponde a la medida del producto ("clave") se resalta. #}
+<svg class="silueta" viewBox="0 0 160 330" aria-hidden="true">
+  <circle cx="80" cy="28" r="20"/>                                   <!-- cabeza -->
+  <path d="M48 58 h64 q8 0 9 9 l8 78 q1 7 -6 7 l-6 0 l-8-62 v62 h-58 v-62 l-8 62 h-6 q-7 0 -6-7 l8-78 q1-9 9-9z"/>
+  <path d="M51 155 h26 v150 h-26z M83 155 h26 v150 h-26z"/>          <!-- piernas -->
+
+  <!-- Zonas (solo se ve la del producto) -->
+  <rect class="zona {% if clave == 'pecho' %}zona--activa{% endif %}"   x="50" y="70"  width="60" height="18" rx="6"/>
+  <rect class="zona {% if clave == 'cintura' %}zona--activa{% endif %}" x="50" y="126" width="60" height="16" rx="6"/>
+  <g class="zona {% if clave == 'mano' %}zona--activa{% endif %}">
+    <circle cx="33" cy="160" r="9"/><circle cx="127" cy="160" r="9"/>
+  </g>
+  <g class="zona {% if clave == 'brazo' %}zona--activa{% endif %}">
+    <rect x="29" y="100" width="16" height="14" rx="5"/><rect x="115" y="100" width="16" height="14" rx="5"/>
+  </g>
+  <g class="zona {% if clave == 'rodilla' %}zona--activa{% endif %}">
+    <rect x="49" y="222" width="30" height="16" rx="6"/><rect x="81" y="222" width="30" height="16" rx="6"/>
+  </g>
+</svg>

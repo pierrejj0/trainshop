@@ -44,7 +44,11 @@ document.addEventListener("DOMContentLoaded", () => {
       document.querySelectorAll(".color-btn").forEach((b) => b.classList.remove("activo"));
       boton.classList.add("activo");
       colorElegido = boton.dataset.nombre;
-      document.getElementById("color-elegido").textContent = colorElegido;
+      ponerTexto("color-elegido", colorElegido);
+
+      // En el probador: cambia la foto del producto al color elegido
+      const foto = document.getElementById("foto-producto");
+      if (foto && boton.dataset.foto) foto.src = boton.dataset.foto;
 
       // Si hay una foto de ese color, el carrusel salta a ella
       if (galeria) {
@@ -61,10 +65,24 @@ document.addEventListener("DOMContentLoaded", () => {
       document.querySelectorAll(".talla-btn").forEach((b) => b.classList.remove("activo"));
       boton.classList.add("activo");
       tallaElegida = boton.dataset.nombre;
-      document.getElementById("talla-elegida").textContent = tallaElegida;
+      ponerTexto("talla-elegida", tallaElegida);
+
+      // En el probador: muestra cómo le queda ESTA talla y pinta la silueta
+      if (boton.dataset.estado) {
+        const estado = document.getElementById("estado-texto");
+        estado.textContent = boton.dataset.texto + (boton.dataset.agotada ? " (agotada)" : "");
+        estado.className = "estado estado--" + boton.dataset.estado;
+        document.querySelector(".panel--resultado").dataset.ajuste = boton.dataset.estado;
+        ponerTexto("talla-boton", tallaElegida);
+      }
       actualizarWhatsapp();
     });
   });
+
+  function ponerTexto(id, texto) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = texto;
+  }
 
   // ---------- Botón "Pedir por WhatsApp" con mensaje armado ----------
   function actualizarWhatsapp() {

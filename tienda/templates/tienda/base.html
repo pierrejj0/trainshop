@@ -30,7 +30,7 @@
       <nav class="nav">
         <a href="{% url 'tienda:inicio' %}">Inicio</a>
         <a href="{% url 'tienda:catalogo' %}">Catálogo</a>
-        <a href="{% url 'tienda:inicio' %}#probador" class="nav__probador">Probador virtual</a>
+        <a href="{% url 'tienda:probador_lista' %}" class="nav__probador">Probador virtual</a>
       </nav>
 
       <form action="{% url 'tienda:catalogo' %}" method="get" class="buscador">
@@ -55,6 +55,11 @@
   </header>
 
   <main>
+    {% if messages %}
+      <div class="contenedor mensajes">
+        {% for m in messages %}<p class="mensaje">{{ m }}</p>{% endfor %}
+      </div>
+    {% endif %}
     {% block contenido %}{% endblock %}
   </main>
 

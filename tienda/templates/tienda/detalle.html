@@ -79,9 +79,9 @@
 
         <div class="detalle__botones">
           {% if producto.tipo_medida != "ninguna" and producto.tipo_medida != "unica" %}
-            <button type="button" class="boton boton--acento boton--grande" disabled title="Disponible muy pronto">
-              PROBAR VIRTUALMENTE <small>(próximamente)</small>
-            </button>
+            <a href="{% url 'tienda:probador' producto.slug %}" class="boton boton--acento boton--grande">
+              PROBAR VIRTUALMENTE
+            </a>
           {% endif %}
           <button type="button" class="boton boton--borde boton--grande" disabled title="Disponible muy pronto">
             Agregar al carrito <small>(próximamente)</small>

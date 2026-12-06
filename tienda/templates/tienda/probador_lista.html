@@ -1,0 +1,42 @@
+{% extends "tienda/base.html" %}
+
+{% block titulo %}Probador virtual · Train Shop{% endblock %}
+
+{% block contenido %}
+<section class="seccion">
+  <div class="contenedor">
+    <div class="probador-teaser">
+      <div>
+        <p class="hero__pre">Probador virtual</p>
+        <h1>Encuentra tu talla ideal</h1>
+        <p>Elige un producto, ingresa tus medidas una sola vez y te diremos qué talla te queda mejor y cómo te quedaría cada una.</p>
+        {% if request.session.medidas %}
+          <p class="ayuda">&#10004; Ya tenemos tus medidas guardadas.</p>
+          <form method="post" action="{% url 'tienda:borrar_medidas' %}">
+            {% csrf_token %}
+            <input type="hidden" name="volver" value="{% url 'tienda:probador_lista' %}">
+            <button type="submit" class="boton boton--texto">Borrar mis medidas</button>
+          </form>
+        {% endif %}
+      </div>
+      <div class="silueta-demo">{% include "tienda/includes/silueta.html" with clave="cintura" %}</div>
+    </div>
+  </div>
+</section>
+
+<section class="seccion">
+  <div class="contenedor">
+    <div class="seccion__titulo"><h2>Productos con probador</h2></div>
+    <div class="grid-productos">
+      {% for p in productos %}
+        <div>
+          {% include "tienda/includes/tarjeta_producto.html" with p=p %}
+          <a href="{% url 'tienda:probador' p.slug %}" class="boton boton--acento boton--grande probar-btn">Probar</a>
+        </div>
+      {% empty %}
+        <p class="ayuda">Aún no hay productos con tabla de tallas.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

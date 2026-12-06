@@ -12,7 +12,7 @@
       <p>Guantes, cinturones, straps, rodilleras y más. Encuentra tu talla ideal con nuestro <strong>probador virtual</strong>.</p>
       <div class="hero__botones">
         <a href="{% url 'tienda:catalogo' %}" class="boton boton--acento">Ver catálogo</a>
-        <a href="#probador" class="boton boton--borde">Probador virtual</a>
+        <a href="{% url 'tienda:probador_lista' %}" class="boton boton--borde">Probador virtual</a>
       </div>
     </div>
     <div class="hero__logo">
@@ -71,7 +71,7 @@
         <li>Ingresa tus medidas o sube una foto</li>
         <li>Recibe tu talla recomendada</li>
       </ol>
-      <span class="boton boton--deshabilitado">Próximamente</span>
+      <a href="{% url 'tienda:probador_lista' %}" class="boton boton--acento">Probar ahora</a>
     </div>
     <div class="silueta-demo" aria-hidden="true">
       <svg viewBox="0 0 120 260">
