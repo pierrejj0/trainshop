@@ -83,15 +83,39 @@
               PROBAR VIRTUALMENTE
             </a>
           {% endif %}
-          <button type="button" class="boton boton--borde boton--grande" disabled title="Disponible muy pronto">
-            Agregar al carrito <small>(próximamente)</small>
-          </button>
+          {% if producto.tallas.all|length == 1 %}
+            {% include "tienda/includes/form_agregar.html" with talla_inicial=producto.tallas.all.0.nombre color_inicial=producto.colores.all.0.nombre %}
+          {% else %}
+            {% include "tienda/includes/form_agregar.html" with color_inicial=producto.colores.all.0.nombre %}
+          {% endif %}
           <a id="pedir-whatsapp" class="boton boton--whatsapp boton--grande" target="_blank" rel="noopener"
              data-numero="{{ whatsapp }}" data-producto="{{ producto.nombre }}"
              data-precio="{{ producto.precio_final|floatformat:'2u' }}"
              href="https://wa.me/{{ whatsapp }}">
             Pedir por WhatsApp
           </a>
+        </div>
+
+        <!-- ============ MÁS INFORMACIÓN DEL PRODUCTO ============ -->
+        {% if producto.lista_caracteristicas or producto.ideal_para %}
+          <div class="info-producto">
+            {% if producto.lista_caracteristicas %}
+              <h4>Características</h4>
+              <ul class="lista-check">
+                {% for c in producto.lista_caracteristicas %}<li>{{ c }}</li>{% endfor %}
+              </ul>
+            {% endif %}
+            {% if producto.ideal_para %}
+              <h4>Ideal para</h4>
+              <p>{{ producto.ideal_para }}</p>
+            {% endif %}
+          </div>
+        {% endif %}
+
+        <div class="beneficios">
+          <div><span>&#128666;</span><p><strong>Envío gratis</strong> en Machala</p></div>
+          <div><span>&#127968;</span><p><strong>Retiro</strong> en domicilio</p></div>
+          <div><span>&#128179;</span><p><strong>Pago</strong> por transferencia o efectivo</p></div>
         </div>
       </div>
     </div>

@@ -1,0 +1,46 @@
+{% extends "tienda/base.html" %}
+
+{% block titulo %}Pedido {{ pedido.numero }} · Train Shop{% endblock %}
+
+{% block contenido %}
+<section class="seccion">
+  <div class="contenedor confirmacion">
+    <div class="panel">
+      <p class="confirmacion__icono">&#10004;</p>
+      <p class="hero__pre">Pedido recibido</p>
+      <h1>¡Gracias, {{ pedido.nombre }}!</h1>
+      <p class="confirmacion__numero">Tu número de pedido es <strong>{{ pedido.numero }}</strong></p>
+
+      <div class="confirmacion__pasos">
+        <h3>¿Qué sigue?</h3>
+        <ol class="pasos">
+          <li>Envíanos tu pedido por WhatsApp con el botón de abajo.</li>
+          {% if pedido.metodo_pago == "efectivo" %}
+            <li>Pagas en efectivo al recibir tu pedido.</li>
+          {% else %}
+            <li>Te responderemos con los datos de la cuenta para la {{ pedido.get_metodo_pago_display|lower }}.</li>
+            <li>Envía la foto del comprobante y preparamos tu pedido.</li>
+          {% endif %}
+          <li>{% if pedido.metodo_entrega == "retiro" %}Coordinamos la hora de retiro.{% else %}Lo enviamos a {{ pedido.direccion }}, {{ pedido.ciudad }}.{% endif %}</li>
+        </ol>
+      </div>
+
+      <h3>Resumen</h3>
+      {% for item in pedido.items.all %}
+        <p class="resumen__fila">
+          <span>{{ item.cantidad }} × {{ item.nombre_producto }} <small class="ayuda">({{ item.talla }}{% if item.color %}, {{ item.color }}{% endif %})</small></span>
+          <span>${{ item.subtotal|floatformat:"2u" }}</span>
+        </p>
+      {% endfor %}
+      <hr>
+      <p class="resumen__fila"><span>Subtotal</span><span>${{ pedido.subtotal|floatformat:"2u" }}</span></p>
+      <p class="resumen__fila"><span>Envío</span><span>{% if pedido.envio == 0 %}Gratis{% else %}${{ pedido.envio|floatformat:"2u" }}{% endif %}</span></p>
+      <p class="resumen__fila resumen__total"><span>Total</span><strong>${{ pedido.total|floatformat:"2u" }}</strong></p>
+
+      <a href="https://wa.me/{{ whatsapp }}?text={{ mensaje_whatsapp|urlencode }}" target="_blank" rel="noopener"
+         class="boton boton--whatsapp boton--grande">Enviar pedido por WhatsApp</a>
+      <a href="{% url 'tienda:inicio' %}" class="boton boton--texto">Volver al inicio</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,11 @@
+{# Formulario "Agregar al carrito". Las tallas y colores elegidos los rellena tienda.js #}
+<form method="post" action="{% url 'tienda:carrito_agregar' %}" id="form-carrito">
+  {% csrf_token %}
+  <input type="hidden" name="producto_id" value="{{ producto.pk }}">
+  <input type="hidden" name="talla" id="input-talla" value="{{ talla_inicial|default:'' }}">
+  <input type="hidden" name="color" id="input-color" value="{{ color_inicial|default:'' }}">
+  <input type="hidden" name="volver" value="{{ request.get_full_path }}">
+  <button type="submit" class="boton boton--borde boton--grande" {% if producto.stock_total == 0 %}disabled{% endif %}>
+    &#128722; Agregar al carrito
+  </button>
+</form>

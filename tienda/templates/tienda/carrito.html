@@ -1,0 +1,67 @@
+{% extends "tienda/base.html" %}
+
+{% block titulo %}Carrito · Train Shop{% endblock %}
+
+{% block contenido %}
+<section class="seccion">
+  <div class="contenedor">
+    <div class="seccion__titulo"><h1>Tu carrito</h1></div>
+
+    {% if items %}
+      <div class="carrito-layout">
+        <!-- ============ PRODUCTOS ============ -->
+        <div class="carrito-lista">
+          {% for item in items %}
+            <div class="linea">
+              <a href="{% url 'tienda:detalle' item.producto.slug %}" class="linea__foto">
+                {% if item.foto %}<img src="{{ item.foto }}" alt="{{ item.producto.nombre }}">{% endif %}
+              </a>
+              <div class="linea__info">
+                <a href="{% url 'tienda:detalle' item.producto.slug %}"><strong>{{ item.producto.nombre }}</strong></a>
+                <p class="ayuda">Talla: {{ item.talla }}{% if item.color %} · Color: {{ item.color }}{% endif %}</p>
+                <p>${{ item.precio|floatformat:"2u" }} c/u</p>
+              </div>
+
+              <div class="linea__cantidad">
+                <form method="post" action="{% url 'tienda:carrito_actualizar' %}">
+                  {% csrf_token %}<input type="hidden" name="clave" value="{{ item.clave }}">
+                  <button name="accion" value="restar" aria-label="Quitar uno">&minus;</button>
+                  <span>{{ item.cantidad }}</span>
+                  <button name="accion" value="sumar" aria-label="Agregar uno" {% if item.cantidad >= item.stock %}disabled{% endif %}>+</button>
+                </form>
+              </div>
+
+              <div class="linea__subtotal">
+                <strong>${{ item.subtotal|floatformat:"2u" }}</strong>
+                <form method="post" action="{% url 'tienda:carrito_actualizar' %}">
+                  {% csrf_token %}<input type="hidden" name="clave" value="{{ item.clave }}">
+                  <button name="accion" value="eliminar" class="boton--texto">Eliminar</button>
+                </form>
+              </div>
+            </div>
+          {% endfor %}
+          <a href="{% url 'tienda:catalogo' %}" class="enlace">&larr; Seguir comprando</a>
+        </div>
+
+        <!-- ============ RESUMEN ============ -->
+        <aside class="panel resumen">
+          <h3>Resumen</h3>
+          <p class="resumen__fila"><span>Subtotal</span><strong>${{ subtotal|floatformat:"2u" }}</strong></p>
+          <p class="resumen__fila"><span>Envío</span><span>se calcula al finalizar</span></p>
+          <p class="ayuda">
+            &#128666; Gratis en {{ ciudad_tienda }} y con retiro en domicilio.<br>
+            Otras ciudades: ${{ costo_envio|floatformat:"2u" }}.
+          </p>
+          <a href="{% url 'tienda:checkout' %}" class="boton boton--acento boton--grande">Finalizar compra</a>
+        </aside>
+      </div>
+    {% else %}
+      <div class="vacio">
+        <p style="font-size:3rem">&#128722;</p>
+        <p>Tu carrito está vacío.</p>
+        <a href="{% url 'tienda:catalogo' %}" class="boton boton--acento">Ver catálogo</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

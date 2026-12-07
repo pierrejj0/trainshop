@@ -38,8 +38,8 @@
         <button type="submit" aria-label="Buscar">&#128269;</button>
       </form>
 
-      <a href="#" class="carrito" title="Carrito (próximamente)">
-        &#128722; <span class="carrito__contador">0</span>
+      <a href="{% url 'tienda:carrito' %}" class="carrito" title="Ver carrito">
+        &#128722; <span class="carrito__contador">{{ carrito_cantidad }}</span>
       </a>
     </div>
 
@@ -57,7 +57,12 @@
   <main>
     {% if messages %}
       <div class="contenedor mensajes">
-        {% for m in messages %}<p class="mensaje">{{ m }}</p>{% endfor %}
+        {% for m in messages %}
+          <p class="mensaje{% if m.level_tag == 'error' %} mensaje--error{% endif %}">
+            {{ m }}
+            {% if "carrito" in m.tags %}<a href="{% url 'tienda:carrito' %}" class="enlace">Ver carrito &rarr;</a>{% endif %}
+          </p>
+        {% endfor %}
       </div>
     {% endif %}
     {% block contenido %}{% endblock %}

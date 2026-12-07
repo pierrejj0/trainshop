@@ -127,7 +127,8 @@
                data-precio="{{ producto.precio_final|floatformat:'2u' }}" href="https://wa.me/{{ whatsapp }}">
               Pedir talla <span id="talla-boton">{{ resultado.talla.nombre }}</span> por WhatsApp
             </a>
-            <a href="{% url 'tienda:probador_lista' %}" class="boton boton--borde boton--grande">Probar otro producto</a>
+            {% include "tienda/includes/form_agregar.html" with talla_inicial=resultado.talla.nombre color_inicial=colores.0.nombre %}
+            <a href="{% url 'tienda:probador_lista' %}" class="boton boton--texto">Probar otro producto</a>
           </div>
         {% else %}
           <div class="vacio">

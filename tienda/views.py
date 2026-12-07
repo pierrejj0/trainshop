@@ -1,11 +1,23 @@
 from django.contrib import messages
-from django.db.models import Q
+from django.db import transaction
+from django.db.models import F, Q
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from . import probador as motor
-from .forms import MedidasForm
-from .models import Categoria, Producto
+from .carrito import COSTO_ENVIO, CIUDAD_TIENDA, Carrito, calcular_envio
+from .forms import CheckoutForm, MedidasForm
+from .models import Categoria, ItemPedido, Pedido, Producto, Talla
+
+
+def volver_a(request, defecto):
+    """Dirección a la que regresar después de un POST (solo si es de nuestro propio sitio)."""
+    url = request.POST.get("volver", "")
+    if url_has_allowed_host_and_scheme(url, allowed_hosts={request.get_host()}):
+        return url
+    return defecto
 
 
 def productos_activos():
@@ -127,4 +139,151 @@ def borrar_medidas(request):
     """Requisito de privacidad: el cliente puede eliminar sus medidas."""
     request.session.pop("medidas", None)
     messages.success(request, "Tus medidas fueron eliminadas.")
-    return redirect(request.POST.get("volver") or "tienda:inicio")
+    return redirect(volver_a(request, "tienda:inicio"))
+
+
+# =========================================================
+#  CARRITO
+# =========================================================
+@require_POST
+def carrito_agregar(request):
+    producto = get_object_or_404(Producto.objects.prefetch_related("tallas", "colores"),
+                                 pk=request.POST.get("producto_id"), activo=True)
+    talla_nombre = request.POST.get("talla", "")
+    color = request.POST.get("color", "")
+    volver = volver_a(request, producto.get_absolute_url())
+
+    tallas = list(producto.tallas.all())
+    if not talla_nombre and len(tallas) == 1:  # talla única: se elige sola
+        talla_nombre = tallas[0].nombre
+    talla = next((t for t in tallas if t.nombre == talla_nombre), None)
+    if talla is None:
+        messages.error(request, "Elige una talla antes de agregar al carrito.")
+        return redirect(volver)
+
+    if not color and producto.colores.exists():
+        color = producto.colores.first().nombre
+
+    carrito = Carrito(request)
+    en_carrito = carrito.cantidad_de(Carrito.clave(producto.pk, talla.nombre, color))
+    if en_carrito + 1 > talla.stock:
+        messages.error(request, f"No hay más stock de {producto.nombre} talla {talla.nombre}.")
+        return redirect(volver)
+
+    carrito.agregar(producto.pk, talla.nombre, color)
+    messages.success(request, f"{producto.nombre} ({talla.nombre}{' · ' + color if color else ''}) se agregó al carrito.",
+                     extra_tags="carrito")
+    return redirect(volver)
+
+
+def carrito_ver(request):
+    carrito = Carrito(request)
+    items = carrito.items()
+    subtotal = sum((i["subtotal"] for i in items), 0)
+    return render(request, "tienda/carrito.html", {
+        "items": items,
+        "subtotal": subtotal,
+        "ciudad_tienda": CIUDAD_TIENDA,
+        "costo_envio": COSTO_ENVIO,
+    })
+
+
+@require_POST
+def carrito_actualizar(request):
+    carrito = Carrito(request)
+    clave = request.POST.get("clave", "")
+    accion = request.POST.get("accion")
+    cantidad = carrito.cantidad_de(clave)
+
+    if accion == "sumar":
+        linea = next((i for i in carrito.items() if i["clave"] == clave), None)
+        if linea and cantidad + 1 > linea["stock"]:
+            messages.error(request, "No hay más stock de esa talla.")
+        else:
+            carrito.actualizar(clave, cantidad + 1)
+    elif accion == "restar":
+        carrito.actualizar(clave, cantidad - 1)
+    elif accion == "eliminar":
+        carrito.eliminar(clave)
+    return redirect("tienda:carrito")
+
+
+# =========================================================
+#  FINALIZAR COMPRA
+# =========================================================
+def checkout(request):
+    carrito = Carrito(request)
+    items = carrito.items()
+    if not items:
+        messages.error(request, "Tu carrito está vacío.")
+        return redirect("tienda:catalogo")
+    subtotal = sum((i["subtotal"] for i in items), 0)
+
+    if request.method == "POST":
+        form = CheckoutForm(request.POST)
+        if form.is_valid():
+            try:
+                pedido = crear_pedido(form, items, subtotal)
+            except ValueError as error:  # alguien compró el último antes
+                messages.error(request, str(error))
+                return redirect("tienda:carrito")
+            carrito.vaciar()
+            # Guardamos qué pedidos hizo este navegador, para que solo él vea su confirmación
+            request.session["mis_pedidos"] = request.session.get("mis_pedidos", []) + [pedido.pk]
+            return redirect("tienda:confirmacion", pk=pedido.pk)
+    else:
+        form = CheckoutForm(initial={"provincia": "El Oro", "ciudad": CIUDAD_TIENDA})
+
+    return render(request, "tienda/checkout.html", {
+        "form": form,
+        "items": items,
+        "subtotal": subtotal,
+        "ciudad_tienda": CIUDAD_TIENDA,
+        "costo_envio": COSTO_ENVIO,
+    })
+
+
+@transaction.atomic  # todo o nada: si algo falla, no se guarda un pedido a medias
+def crear_pedido(form, items, subtotal):
+    # 1. Verificar y descontar stock (select_for_update bloquea la fila mientras tanto)
+    for item in items:
+        talla = Talla.objects.select_for_update().get(producto=item["producto"], nombre=item["talla"])
+        if talla.stock < item["cantidad"]:
+            raise ValueError(f"Lo sentimos, solo quedan {talla.stock} de {item['producto'].nombre} talla {talla.nombre}.")
+        talla.stock = F("stock") - item["cantidad"]
+        talla.save(update_fields=["stock"])
+
+    # 2. Crear el pedido con sus totales
+    pedido = form.save(commit=False)
+    pedido.subtotal = subtotal
+    pedido.envio = calcular_envio(pedido.metodo_entrega, pedido.ciudad)
+    pedido.total = pedido.subtotal + pedido.envio
+    pedido.save()
+
+    # 3. Crear cada línea (copiando nombre y precio del momento)
+    ItemPedido.objects.bulk_create([
+        ItemPedido(
+            pedido=pedido, producto=i["producto"], nombre_producto=i["producto"].nombre,
+            talla=i["talla"], color=i["color"], precio=i["precio"], cantidad=i["cantidad"],
+        )
+        for i in items
+    ])
+    return pedido
+
+
+def confirmacion(request, pk):
+    if pk not in request.session.get("mis_pedidos", []):
+        raise Http404("Pedido no encontrado")
+    pedido = get_object_or_404(Pedido.objects.prefetch_related("items"), pk=pk)
+
+    # Mensaje de WhatsApp con el resumen del pedido
+    lineas = [f"Hola Train Shop! Acabo de hacer el pedido {pedido.numero}:"]
+    lineas += [f"• {i.cantidad} x {i.nombre_producto} ({i.talla}{', ' + i.color if i.color else ''}) - ${i.subtotal:.2f}"
+               for i in pedido.items.all()]
+    lineas += [f"Envío: ${pedido.envio:.2f}", f"TOTAL: ${pedido.total:.2f}",
+               f"Pago: {pedido.get_metodo_pago_display()}", f"Entrega: {pedido.get_metodo_entrega_display()}"]
+    if pedido.metodo_entrega == "domicilio":
+        lineas.append(f"Dirección: {pedido.direccion}, {pedido.ciudad}")
+    mensaje = "\n".join(lineas)
+
+    return render(request, "tienda/confirmacion.html", {"pedido": pedido, "mensaje_whatsapp": mensaje})

@@ -1,6 +1,8 @@
-from django.db import models
-from django.utils.text import slugify
 from django.contrib import admin
+from django.db import models
+from django.urls import reverse
+from django.utils.text import slugify
+
 
 class Categoria(models.Model):
     nombre = models.CharField(max_length=80, unique=True)
@@ -36,6 +38,8 @@ class Producto(models.Model):
     nombre = models.CharField(max_length=120)
     slug = models.SlugField(max_length=140, unique=True, blank=True)
     descripcion = models.TextField(blank=True)
+    caracteristicas = models.TextField(blank=True, help_text="Una característica por línea")
+    ideal_para = models.CharField("ideal para", max_length=200, blank=True)
     precio = models.DecimalField(max_digits=8, decimal_places=2)
     precio_oferta = models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True)
     tipo_medida = models.CharField(max_length=10, choices=TipoMedida.choices, default=TipoMedida.SIN_TALLA)
@@ -51,6 +55,13 @@ class Producto(models.Model):
             self.slug = slugify(self.nombre)
         super().save(*args, **kwargs)
 
+    def get_absolute_url(self):
+        return reverse("tienda:detalle", args=[self.slug])
+
+    def lista_caracteristicas(self):
+        """Convierte el texto (una por línea) en una lista para mostrarla con viñetas."""
+        return [linea.strip() for linea in self.caracteristicas.splitlines() if linea.strip()]
+
     @property
     def en_oferta(self):
         return self.precio_oferta is not None and self.precio_oferta < self.precio
@@ -61,7 +72,7 @@ class Producto(models.Model):
 
     @admin.display(description="Stock")
     def stock_total(self):
-        return sum(t.stock for t in self.tallas.all()) # type: ignore
+        return sum(t.stock for t in self.tallas.all())  # type: ignore
 
     def __str__(self):
         return self.nombre
@@ -109,3 +120,79 @@ class Talla(models.Model):
 
     def __str__(self):
         return f"{self.producto.nombre} - {self.nombre}"
+
+
+# =========================================================
+#  PEDIDOS (se crean al finalizar la compra)
+# =========================================================
+class Pedido(models.Model):
+    class Estado(models.TextChoices):
+        PENDIENTE = "pendiente", "Pendiente de pago"
+        PAGADO = "pagado", "Pagado"
+        ENVIADO = "enviado", "Enviado"
+        ENTREGADO = "entregado", "Entregado"
+        CANCELADO = "cancelado", "Cancelado"
+
+    class MetodoEntrega(models.TextChoices):
+        DOMICILIO = "domicilio", "Envío a domicilio"
+        RETIRO = "retiro", "Retiro en el domicilio de la tienda"
+
+    class MetodoPago(models.TextChoices):
+        TRANSFERENCIA = "transferencia", "Transferencia"
+        DEPOSITO = "deposito", "Depósito"
+        EFECTIVO = "efectivo", "Efectivo contra entrega"
+
+    # Cliente
+    nombre = models.CharField("nombre completo", max_length=120)
+    telefono = models.CharField("teléfono / WhatsApp", max_length=20)
+    correo = models.EmailField(blank=True)
+
+    # Entrega
+    metodo_entrega = models.CharField(max_length=10, choices=MetodoEntrega.choices, default=MetodoEntrega.DOMICILIO)
+    provincia = models.CharField(max_length=60, blank=True)
+    ciudad = models.CharField("ciudad o cantón", max_length=60, blank=True)
+    sector = models.CharField("sector o parroquia", max_length=80, blank=True)
+    direccion = models.CharField("dirección exacta", max_length=200, blank=True)
+    referencia = models.CharField(max_length=200, blank=True)
+
+    # Pago y totales
+    metodo_pago = models.CharField(max_length=15, choices=MetodoPago.choices, default=MetodoPago.TRANSFERENCIA)
+    notas = models.TextField(blank=True)
+    subtotal = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    envio = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    total = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+
+    estado = models.CharField(max_length=10, choices=Estado.choices, default=Estado.PENDIENTE)
+    creado = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-creado"]
+
+    @property
+    def numero(self):
+        return f"TS-{self.pk:04d}"
+
+    def __str__(self):
+        return f"Pedido {self.numero} - {self.nombre}"
+
+
+class ItemPedido(models.Model):
+    pedido = models.ForeignKey(Pedido, on_delete=models.CASCADE, related_name="items")
+    producto = models.ForeignKey(Producto, on_delete=models.SET_NULL, null=True)
+    # Se copian nombre y precio: si mañana el producto cambia, el pedido antiguo NO debe cambiar
+    nombre_producto = models.CharField(max_length=120)
+    talla = models.CharField(max_length=10, blank=True)
+    color = models.CharField(max_length=40, blank=True)
+    precio = models.DecimalField(max_digits=8, decimal_places=2)
+    cantidad = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        verbose_name = "producto del pedido"
+        verbose_name_plural = "productos del pedido"
+
+    @property
+    def subtotal(self):
+        return self.precio * self.cantidad
+
+    def __str__(self):
+        return f"{self.cantidad} x {self.nombre_producto}"

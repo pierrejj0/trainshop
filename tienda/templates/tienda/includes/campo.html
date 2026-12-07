@@ -1,0 +1,6 @@
+{# Un campo de formulario con su etiqueta y errores. Uso: {% include "tienda/includes/campo.html" with campo=form.nombre %} #}
+<div class="campo">
+  <label for="{{ campo.id_for_label }}">{{ campo.label|capfirst }}{% if campo.field.required %} *{% endif %}</label>
+  {{ campo }}
+  {% for e in campo.errors %}<p class="error">{{ e }}</p>{% endfor %}
+</div>

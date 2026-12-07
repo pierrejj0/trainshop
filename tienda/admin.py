@@ -1,5 +1,6 @@
 from django.contrib import admin
-from .models import Categoria, Producto, Color, FotoProducto, Talla
+
+from .models import Categoria, Color, FotoProducto, ItemPedido, Pedido, Producto, Talla
 
 admin.site.site_header = "Train Shop · Administración"
 admin.site.site_title = "Train Shop"
@@ -35,3 +36,32 @@ class ProductoAdmin(admin.ModelAdmin):
     search_fields = ["nombre", "descripcion"]
     prepopulated_fields = {"slug": ["nombre"]}
     inlines = [ColorInline, TallaInline, FotoInline]
+
+
+# ---------------- Pedidos ----------------
+class ItemPedidoInline(admin.TabularInline):
+    model = ItemPedido
+    extra = 0
+    readonly_fields = ["nombre_producto", "talla", "color", "precio", "cantidad"]
+    fields = readonly_fields
+    can_delete = False
+
+
+@admin.register(Pedido)
+class PedidoAdmin(admin.ModelAdmin):
+    list_display = ["numero", "nombre", "telefono", "ciudad", "total", "metodo_pago", "estado", "creado"]
+    list_display_links = ["numero", "nombre"]
+    list_filter = ["estado", "metodo_pago", "metodo_entrega", "creado"]
+    list_editable = ["estado"]
+    search_fields = ["nombre", "telefono", "ciudad"]
+    readonly_fields = ["subtotal", "envio", "total", "creado"]
+    inlines = [ItemPedidoInline]
+    fieldsets = [
+        ("Cliente", {"fields": ["nombre", "telefono", "correo"]}),
+        ("Entrega", {"fields": ["metodo_entrega", "provincia", "ciudad", "sector", "direccion", "referencia"]}),
+        ("Pago", {"fields": ["metodo_pago", "subtotal", "envio", "total", "estado", "notas", "creado"]}),
+    ]
+
+    @admin.display(description="N.º pedido")
+    def numero(self, obj):
+        return obj.numero

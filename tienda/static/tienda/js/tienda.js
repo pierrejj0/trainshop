@@ -45,6 +45,7 @@ document.addEventListener("DOMContentLoaded", () => {
       boton.classList.add("activo");
       colorElegido = boton.dataset.nombre;
       ponerTexto("color-elegido", colorElegido);
+      ponerValor("input-color", colorElegido);
 
       // En el probador: cambia la foto del producto al color elegido
       const foto = document.getElementById("foto-producto");
@@ -66,6 +67,7 @@ document.addEventListener("DOMContentLoaded", () => {
       boton.classList.add("activo");
       tallaElegida = boton.dataset.nombre;
       ponerTexto("talla-elegida", tallaElegida);
+      ponerValor("input-talla", tallaElegida);
 
       // En el probador: muestra cómo le queda ESTA talla y pinta la silueta
       if (boton.dataset.estado) {
@@ -78,6 +80,11 @@ document.addEventListener("DOMContentLoaded", () => {
       actualizarWhatsapp();
     });
   });
+
+  function ponerValor(id, valor) {
+    const el = document.getElementById(id);
+    if (el) el.value = valor;
+  }
 
   function ponerTexto(id, texto) {
     const el = document.getElementById(id);

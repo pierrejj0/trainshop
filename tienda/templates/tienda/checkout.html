@@ -1,0 +1,87 @@
+{% extends "tienda/base.html" %}
+
+{% block titulo %}Finalizar compra · Train Shop{% endblock %}
+
+{% block contenido %}
+<section class="seccion">
+  <div class="contenedor">
+    <div class="seccion__titulo"><h1>Finalizar compra</h1></div>
+
+    <form method="post" class="carrito-layout" novalidate>
+      {% csrf_token %}
+
+      <!-- ============ DATOS ============ -->
+      <div class="panel form-checkout">
+        {% if form.non_field_errors %}{% for e in form.non_field_errors %}<p class="error">{{ e }}</p>{% endfor %}{% endif %}
+
+        <h3>1. Tus datos</h3>
+        <div class="campos-dobles">
+          {% include "tienda/includes/campo.html" with campo=form.nombre %}
+          {% include "tienda/includes/campo.html" with campo=form.telefono %}
+        </div>
+        {% include "tienda/includes/campo.html" with campo=form.correo %}
+
+        <h3>2. Entrega</h3>
+        <div class="radios">
+          {% for opcion in form.metodo_entrega %}<label class="radio">{{ opcion.tag }} {{ opcion.choice_label }}</label>{% endfor %}
+        </div>
+        <div id="bloque-direccion">
+          <div class="campos-dobles">
+            {% include "tienda/includes/campo.html" with campo=form.provincia %}
+            {% include "tienda/includes/campo.html" with campo=form.ciudad %}
+          </div>
+          {% include "tienda/includes/campo.html" with campo=form.sector %}
+          {% include "tienda/includes/campo.html" with campo=form.direccion %}
+          {% include "tienda/includes/campo.html" with campo=form.referencia %}
+        </div>
+
+        <h3>3. Pago</h3>
+        <div class="radios">
+          {% for opcion in form.metodo_pago %}<label class="radio">{{ opcion.tag }} {{ opcion.choice_label }}</label>{% endfor %}
+        </div>
+        <p class="ayuda">Al confirmar te mostraremos cómo completar el pago. No guardamos datos de tarjetas.</p>
+        {% include "tienda/includes/campo.html" with campo=form.notas %}
+      </div>
+
+      <!-- ============ RESUMEN ============ -->
+      <aside class="panel resumen">
+        <h3>Tu pedido</h3>
+        {% for item in items %}
+          <p class="resumen__fila">
+            <span>{{ item.cantidad }} × {{ item.producto.nombre }} <small class="ayuda">({{ item.talla }}{% if item.color %}, {{ item.color }}{% endif %})</small></span>
+            <span>${{ item.subtotal|floatformat:"2u" }}</span>
+          </p>
+        {% endfor %}
+        <hr>
+        <p class="resumen__fila"><span>Subtotal</span><strong id="subtotal" data-valor="{{ subtotal|floatformat:'2u' }}">${{ subtotal|floatformat:"2u" }}</strong></p>
+        <p class="resumen__fila"><span>Envío</span><strong id="envio">—</strong></p>
+        <p class="resumen__fila resumen__total"><span>Total</span><strong id="total">${{ subtotal|floatformat:"2u" }}</strong></p>
+        <button type="submit" class="boton boton--acento boton--grande">Confirmar pedido</button>
+        <a href="{% url 'tienda:carrito' %}" class="enlace">&larr; Volver al carrito</a>
+      </aside>
+    </form>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Calcula el envío en vivo (la misma regla se vuelve a calcular en el servidor al confirmar)
+  const CIUDAD_TIENDA = "{{ ciudad_tienda|escapejs }}";
+  const COSTO_ENVIO = {{ costo_envio|floatformat:"2u" }};
+  const normalizar = (t) => (t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase();
+
+  function recalcular() {
+    const entrega = document.querySelector("input[name=metodo_entrega]:checked")?.value;
+    const ciudad = document.getElementById("id_ciudad").value;
+    document.getElementById("bloque-direccion").hidden = entrega === "retiro";
+    const envio = entrega === "retiro" || normalizar(ciudad) === normalizar(CIUDAD_TIENDA) ? 0 : COSTO_ENVIO;
+    const subtotal = parseFloat(document.getElementById("subtotal").dataset.valor);
+    document.getElementById("envio").textContent = envio === 0 ? "Gratis" : "$" + envio.toFixed(2);
+    document.getElementById("total").textContent = "$" + (subtotal + envio).toFixed(2);
+  }
+  document.querySelectorAll("input[name=metodo_entrega]").forEach((r) => r.addEventListener("change", recalcular));
+  document.getElementById("id_ciudad").addEventListener("input", recalcular);
+  recalcular();
+</script>
+{% endblock %}

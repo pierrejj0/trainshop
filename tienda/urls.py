@@ -11,4 +11,9 @@ urlpatterns = [
     path("probador/", views.probador_lista, name="probador_lista"),
     path("probador/borrar/", views.borrar_medidas, name="borrar_medidas"),
     path("probador/<slug:slug>/", views.probador, name="probador"),
+    path("carrito/", views.carrito_ver, name="carrito"),
+    path("carrito/agregar/", views.carrito_agregar, name="carrito_agregar"),
+    path("carrito/actualizar/", views.carrito_actualizar, name="carrito_actualizar"),
+    path("checkout/", views.checkout, name="checkout"),
+    path("pedido/<int:pk>/", views.confirmacion, name="confirmacion"),
 ]
