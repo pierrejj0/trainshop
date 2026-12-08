@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 from pathlib import Path
+import os
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -20,13 +21,13 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-6)3827-78cny%5n8a=w9%#xe_9gc$ces!@r5@7^rw_4-@it@r!'
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", 'django-insecure-6)3827-78cny%5n8a=w9%#xe_9gc$ces!@r5@7^rw_4-@it@r!')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
 
-ALLOWED_HOSTS = []
-
+ALLOWED_HOSTS = ["127.0.0.1", "localhost", ".pythonanywhere.com"]
+CSRF_TRUSTED_ORIGINS = ["https://*.pythonanywhere.com"]
 
 # Application definition
 
@@ -130,3 +131,4 @@ MAILERS = {
 
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
+STATIC_ROOT = BASE_DIR / "staticfiles"
