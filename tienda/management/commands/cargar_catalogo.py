@@ -22,6 +22,12 @@ CARPETA_FOTOS = Path(settings.BASE_DIR) / "catalogo_fotos"
 # Tablas de tallas REFERENCIALES (cm). Confirmar con la etiqueta real del producto.
 TALLAS_CINTURON = [("XS", 60, 70), ("S", 70, 80), ("M", 80, 90), ("L", 90, 100), ("XL", 100, 110)]
 TALLAS_GUANTES = [("S", 17, 19), ("M", 19, 21), ("L", 21, 23), ("XL", 23, 25)]
+TALLAS_RODILLA = [("S", 30, 33), ("M", 33, 36), ("L", 36, 39), ("XL", 39, 42)]
+# Ropa: tablas ESTÁNDAR de referencia (pecho o cintura en cm) hasta tener las del proveedor
+PECHO_MUJER = [("XS", 78, 82), ("S", 82, 86), ("M", 86, 92), ("L", 92, 98), ("XL", 98, 104)]
+PECHO_UNISEX = [("S", 86, 92), ("M", 92, 100), ("L", 100, 108), ("XL", 108, 116)]
+PECHO_HOMBRE = [("S", 88, 94), ("M", 94, 102), ("L", 102, 110), ("XL", 110, 118)]
+CINTURA_MUJER = [("XS", 58, 63), ("S", 63, 68), ("M", 68, 74), ("L", 74, 80), ("XL", 80, 86)]
 
 NEGRO = ("Negro", "#111111")
 
@@ -34,7 +40,9 @@ CATALOGO = [
      "ideal_para": 'Sentadillas pesadas y powerlifting: dan compresión y estabilidad a la rodilla.',
      "tipo": T.TALLA_UNICA,
      "colores": [("Rojo con negro", "#D32F2F"), ("Azul con negro", "#1E88E5"), ("Plomo con negro", "#9E9E9E")],
-     "fotos": [("rodillera-potencia-1.jpg", "Rojo con negro")]},
+     "fotos": [("rodillera-winner-1.jpg", "Rojo con negro"), ("rodillera-winner-2.jpg", "Rojo con negro"),
+               ("rodillera-winner-3.jpg", "Plomo con negro"), ("rodillera-winner-4.jpg", "Plomo con negro"),
+               ("rodillera-potencia-1.jpg", "Rojo con negro")]},
     {"categoria": "Cinturones", "nombre": "Cinturón de potencia", "precio": "18", "destacado": True,
      "descripcion": "Cinturón de levantamiento marca Winner. Brinda soporte lumbar en sentadillas y peso muerto.",
      "caracteristicas": 'Marca Winner\nTallas de XS a XL\nColores: lila, rosa y negro\nEncuentra tu talla con el probador virtual',
@@ -118,7 +126,10 @@ CATALOGO = [
      "caracteristicas": 'Marca Mute\nMuñequera acolchada\nColores: amarillo, azul y fucsia\nMejoran el agarre',
      "ideal_para": 'Peso muerto y remo pesado: agarre firme y muñeca protegida.',
      "tipo": T.TALLA_UNICA, "colores": [("Amarillo", "#FDD835"), ("Azul", "#1E88E5"), ("Fucsia", "#E91E63")],
-     "fotos": [("straps-munequera-fucsia.jpg", "Fucsia"), ("straps-munequera-amarillo.jpg", "Amarillo")]},
+     "fotos": [("straps-mute-amarillo-1.jpg", "Amarillo"), ("straps-mute-amarillo-2.jpg", "Amarillo"),
+               ("straps-mute-amarillo-4.jpg", "Amarillo"), ("straps-mute-fucsia-1.jpg", "Fucsia"),
+               ("straps-mute-fucsia-2.jpg", "Fucsia"), ("straps-munequera-fucsia.jpg", "Fucsia"),
+               ("straps-munequera-amarillo.jpg", "Amarillo")]},
     # ---------- Accesorios ----------
     {"categoria": "Accesorios para gimnasio", "nombre": "Seguros olímpicos", "precio": "12",
      "descripcion": "Par de seguros para barra olímpica. Cierre rápido.",
@@ -167,6 +178,83 @@ CATALOGO = [
                  ("Blanco", "#FFFFFF"), ("Lila", "#9575CD")],
      "fotos": [("tomatodo-gris.jpg", "Gris"), ("tomatodo-rosa.jpg", "Rosa"), ("tomatodo-verde-agua.jpg", "Verde agua"),
                ("tomatodo-blanco.jpg", "Blanco"), ("tomatodo-lila.jpg", "Lila")]},
+    # =====================================================
+    #  NUEVOS (fotos de la dueña, 7 dic 2026)
+    #  PRECIOS SIMULADOS para la expo: reemplazar por los reales
+    # =====================================================
+    {"categoria": "Cinturones", "nombre": "Cinturón Primate Boost", "precio": "25", "destacado": True,
+     "descripcion": "Cinturón de levantamiento Primate Boost con hebilla de doble pin e interior de gamuza.",
+     "caracteristicas": "Marca Primate Boost\nHebilla metálica de doble pin\nInterior de gamuza\nTallas de XS a XL\nColores: rosa, negro y lila",
+     "ideal_para": "Sentadilla, peso muerto y press: soporte firme para la zona lumbar.",
+     "tipo": T.CINTURA, "tallas": TALLAS_CINTURON,
+     "colores": [("Rosa", "#F48FB1"), NEGRO, ("Lila", "#C5A3E0")],
+     "fotos": [("cinturon-primate-rosa-1.jpg", "Rosa"), ("cinturon-primate-rosa-3.jpg", "Rosa"), ("cinturon-primate-rosa-4.jpg", "Rosa"),
+               ("cinturon-primate-negro-1.jpg", "Negro"), ("cinturon-primate-negro-2.jpg", "Negro"), ("cinturon-primate-negro-3.jpg", "Negro"),
+               ("cinturon-primate-lila-1.jpg", "Lila"), ("cinturon-primate-lila-3.jpg", "Lila"), ("cinturon-primate-lila-4.jpg", "Lila")]},
+    {"categoria": "Rodilleras y coderas", "nombre": "Rodilleras de neopreno rosa", "precio": "15",
+     "descripcion": "Rodilleras tipo manga de neopreno grueso. Precio por par.",
+     "caracteristicas": "Neopreno grueso\nPrecio por par\nTallas de S a XL\nEncuentra tu talla con el probador virtual",
+     "ideal_para": "Sentadillas y crossfit: compresión, calor y estabilidad en la rodilla.",
+     "tipo": T.RODILLA, "tallas": TALLAS_RODILLA, "colores": [("Rosa", "#F8BBD0")],
+     "fotos": [("rodillera-neopreno-rosa-1.jpg", "Rosa"), ("rodillera-neopreno-rosa-2.jpg", "Rosa"),
+               ("rodillera-neopreno-rosa-3.jpg", "Rosa"), ("rodillera-neopreno-rosa-4.jpg", "Rosa")]},
+    {"categoria": "Rodilleras y coderas", "nombre": "Rodilleras GFX", "precio": "20",
+     "descripcion": "Rodilleras tipo manga marca GFX, de neopreno. Precio por par.",
+     "caracteristicas": "Marca GFX\nNeopreno\nPrecio por par\nTallas de S a XL\nEncuentra tu talla con el probador virtual",
+     "ideal_para": "Sentadillas pesadas y powerlifting: compresión y estabilidad.",
+     "tipo": T.RODILLA, "tallas": TALLAS_RODILLA, "colores": [NEGRO],
+     "fotos": [("rodillera-gfx-negra-1.jpg", "Negro"), ("rodillera-gfx-negra-2.jpg", "Negro"),
+               ("rodillera-gfx-negra-3.jpg", "Negro"), ("rodillera-gfx-negra-4.jpg", "Negro")]},
+    {"categoria": "Muñequeras y straps", "nombre": "Muñequeras camuflaje", "precio": "10",
+     "descripcion": "Muñequeras de soporte con estampado camuflaje, lazo para el pulgar y cierre de velcro.",
+     "caracteristicas": "Estampado camuflaje\nLazo para el pulgar\nCierre de velcro\nColores: arena, gris y rosa",
+     "ideal_para": "Press de banca, press militar y movimientos de empuje pesados.",
+     "tipo": T.TALLA_UNICA,
+     "colores": [("Camuflaje arena", "#C2A27A"), ("Camuflaje gris", "#9E9E9E"), ("Camuflaje rosa", "#EC407A")],
+     "fotos": [("munequera-camuflaje-grupo-1.jpg", None), ("munequera-camuflaje-arena-1.jpg", "Camuflaje arena"),
+               ("munequera-camuflaje-arena-2.jpg", "Camuflaje arena"), ("munequera-camuflaje-gris-1.jpg", "Camuflaje gris"),
+               ("munequera-camuflaje-gris-3.jpg", "Camuflaje gris"), ("munequera-camuflaje-rosa-2.jpg", "Camuflaje rosa"),
+               ("munequera-camuflaje-rosa-3.jpg", "Camuflaje rosa")]},
+    # ---------- Ropa ----------
+    {"categoria": "Camisetas y tops", "nombre": "Camiseta deportiva mujer rosa palo", "precio": "14", "destacado": True,
+     "descripcion": "Camiseta deportiva de mujer, ajustada y de tela elástica.",
+     "caracteristicas": "Para mujer\nCorte ajustado\nTela elástica\nTallas de XS a XL\nEncuentra tu talla con el probador virtual",
+     "ideal_para": "Entrenamiento de fuerza, cardio y uso diario.",
+     "tipo": T.SUPERIOR, "tallas": PECHO_MUJER, "colores": [("Rosa palo", "#E8C9B8")],
+     "fotos": [("camiseta-rosa-palo-1.jpg", "Rosa palo"), ("camiseta-rosa-palo-2.jpg", "Rosa palo"),
+               ("camiseta-rosa-palo-3.jpg", "Rosa palo"), ("camiseta-rosa-palo-4.jpg", "Rosa palo")]},
+    {"categoria": "Camisetas y tops", "nombre": "Camiseta deportiva unisex azul marino", "precio": "15",
+     "descripcion": "Camiseta deportiva unisex con cuello alto.",
+     "caracteristicas": "Unisex\nCuello alto\nTallas de S a XL\nEncuentra tu talla con el probador virtual",
+     "ideal_para": "Entrenamiento en el gimnasio y uso diario.",
+     "tipo": T.SUPERIOR, "tallas": PECHO_UNISEX, "colores": [("Azul marino", "#1F2A5A")],
+     "fotos": [("camiseta-azul-marino-1.jpg", "Azul marino"), ("camiseta-azul-marino-2.jpg", "Azul marino"),
+               ("camiseta-azul-marino-3.jpg", "Azul marino")]},
+    {"categoria": "Camisetas y tops", "nombre": "Camiseta deportiva hombre negra", "precio": "15",
+     "descripcion": "Camiseta deportiva de hombre, corte clásico.",
+     "caracteristicas": "Para hombre\nCorte clásico\nTallas de S a XL\nEncuentra tu talla con el probador virtual",
+     "ideal_para": "Entrenamiento de fuerza y uso diario.",
+     "tipo": T.SUPERIOR, "tallas": PECHO_HOMBRE, "colores": [NEGRO],
+     "fotos": [("camiseta-negra-1.jpg", "Negro"), ("camiseta-negra-2.jpg", "Negro")]},
+    {"categoria": "Conjuntos y enterizos", "nombre": "Enterizo deportivo mujer blanco", "precio": "22", "destacado": True,
+     "descripcion": "Enterizo deportivo de mujer con escote en V y short integrado.",
+     "caracteristicas": "Para mujer\nEscote en V\nShort integrado\nTallas de XS a XL\nEncuentra tu talla con el probador virtual",
+     "ideal_para": "Yoga, pilates, entrenamiento funcional y uso diario.",
+     "tipo": T.SUPERIOR, "tallas": PECHO_MUJER, "colores": [("Blanco", "#FFFFFF")],
+     "fotos": [("enterizo-blanco-1.jpg", "Blanco"), ("enterizo-blanco-2.jpg", "Blanco"),
+               ("enterizo-blanco-3.jpg", "Blanco"), ("enterizo-blanco-4.jpg", "Blanco")]},
+    {"categoria": "Shorts y faldas", "nombre": "Falda short plisada lila", "precio": "16",
+     "descripcion": "Falda deportiva plisada de mujer con short interior.",
+     "caracteristicas": "Para mujer\nPlisada\nShort interior\nTallas de XS a XL\nEncuentra tu talla con el probador virtual",
+     "ideal_para": "Tenis, pádel, entrenamiento y uso diario.",
+     "tipo": T.INFERIOR, "tallas": CINTURA_MUJER, "colores": [("Lila", "#E1BEE7")],
+     "fotos": [("falda-short-lila-1.jpg", "Lila"), ("falda-short-lila-2.jpg", "Lila")]},
+    {"categoria": "Shorts y faldas", "nombre": "Short deportivo mujer celeste", "precio": "13",
+     "descripcion": "Short deportivo de mujer, ajustado y con fruncido posterior.",
+     "caracteristicas": "Para mujer\nCorte ajustado\nFruncido posterior\nTallas de XS a XL\nEncuentra tu talla con el probador virtual",
+     "ideal_para": "Entrenamiento de glúteos y pierna, cardio y uso diario.",
+     "tipo": T.INFERIOR, "tallas": CINTURA_MUJER, "colores": [("Celeste", "#90CAF9")],
+     "fotos": [("short-celeste-1.jpg", "Celeste")]},
 ]
 
 
@@ -203,9 +291,11 @@ class Command(BaseCommand):
                     Talla.objects.create(producto=producto, nombre=nombre, medida_min=minimo,
                                          medida_max=maximo, stock=10, orden=orden)
 
-            # Fotos: solo si el producto aún no tiene fotos
-            if not producto.fotos.exists():
-                for orden, (archivo, color_nombre) in enumerate(item.get("fotos", [])):
+            # Fotos: se agregan las que falten (sin duplicar) y se ordenan según la lista
+            for orden, (archivo, color_nombre) in enumerate(item.get("fotos", [])):
+                nombre_base = Path(archivo).stem
+                foto = producto.fotos.filter(imagen__contains=nombre_base).first()
+                if foto is None:
                     ruta = CARPETA_FOTOS / archivo
                     if not ruta.exists():
                         self.stdout.write(self.style.WARNING(f"  Falta la foto {archivo}"))
@@ -215,6 +305,9 @@ class Command(BaseCommand):
                     with ruta.open("rb") as f:
                         foto.imagen.save(archivo, File(f), save=True)
                     fotos_subidas += 1
+                elif foto.orden != orden:
+                    foto.orden = orden
+                    foto.save(update_fields=["orden"])
 
         self.stdout.write(self.style.SUCCESS(
             f"Catálogo listo: {len(CATALOGO)} productos ({nuevos} nuevos), {fotos_subidas} fotos subidas."))
