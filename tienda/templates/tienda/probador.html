@@ -157,7 +157,7 @@
             <a id="pedir-whatsapp" class="boton boton--whatsapp boton--grande" target="_blank" rel="noopener"
                data-numero="{{ whatsapp }}" data-producto="{{ producto.nombre }}"
                data-precio="{{ producto.precio_final|floatformat:'2u' }}" href="https://wa.me/{{ whatsapp }}">
-              Pedir talla <span id="talla-boton">{{ resultado.talla.nombre }}</span> por WhatsApp
+              Consultar talla <span id="talla-boton">{{ resultado.talla.nombre }}</span> por WhatsApp
             </a>
             <a href="{% url 'tienda:probador_lista' %}" class="boton boton--texto">Probar otro producto</a>
           </div>

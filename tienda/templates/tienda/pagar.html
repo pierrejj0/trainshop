@@ -1,0 +1,114 @@
+{% extends "tienda/base.html" %}
+
+{% block titulo %}Pagar pedido {{ pedido.numero }} · Train Shop{% endblock %}
+
+{% block contenido %}
+<section class="seccion">
+  <div class="contenedor carrito-layout">
+    <!-- ============ FORMULARIO DE TARJETA (DEMO) ============ -->
+    <div class="panel">
+      <p class="aviso-demo">{% include "tienda/iconos/info.svg" %}
+        <span><strong>Modo demostración.</strong> No se realiza ningún cobro y los datos de la tarjeta no se guardan.
+        <strong>No ingreses una tarjeta real</strong>: usa las tarjetas de prueba.</span>
+      </p>
+
+      <h1 class="probador__titulo">Pago con tarjeta</h1>
+
+      {% if rechazo %}
+        <div class="pago-rechazado">
+          <p><strong>Pago rechazado.</strong> {{ rechazo }}</p>
+          <p class="ayuda">Puedes intentar con otra tarjeta o elegir otro método de pago:</p>
+          <form method="post" action="{% url 'tienda:cambiar_metodo' pedido.pk %}" class="otros-metodos">
+            {% csrf_token %}
+            <button name="metodo" value="transferencia" class="boton boton--borde">Transferencia</button>
+            <button name="metodo" value="deposito" class="boton boton--borde">Depósito</button>
+            <button name="metodo" value="efectivo" class="boton boton--borde">Efectivo contra entrega</button>
+          </form>
+        </div>
+      {% endif %}
+
+      <!-- Tarjeta visual -->
+      <div class="tarjeta-visual" aria-hidden="true">
+        <span class="tarjeta-visual__chip"></span>
+        <p id="tv-numero">•••• •••• •••• ••••</p>
+        <div><span id="tv-titular">NOMBRE DEL TITULAR</span><span id="tv-venc">MM/AA</span></div>
+      </div>
+
+      <form method="post" class="form-medidas form-tarjeta" novalidate autocomplete="off">
+        {% csrf_token %}
+        <div class="campo">
+          <label for="numero">Número de tarjeta *</label>
+          <input id="numero" name="numero" inputmode="numeric" maxlength="23" placeholder="4242 4242 4242 4242" autocomplete="off">
+          {% if errores.numero %}<p class="error">{{ errores.numero }}</p>{% endif %}
+        </div>
+        <div class="campo">
+          <label for="titular">Nombre del titular *</label>
+          <input id="titular" name="titular" value="{{ datos.titular }}" placeholder="Como aparece en la tarjeta" autocomplete="off">
+          {% if errores.titular %}<p class="error">{{ errores.titular }}</p>{% endif %}
+        </div>
+        <div class="campos-dobles">
+          <div class="campo">
+            <label for="vencimiento">Vencimiento *</label>
+            <input id="vencimiento" name="vencimiento" value="{{ datos.vencimiento }}" inputmode="numeric" maxlength="5" placeholder="MM/AA" autocomplete="off">
+            {% if errores.vencimiento %}<p class="error">{{ errores.vencimiento }}</p>{% endif %}
+          </div>
+          <div class="campo">
+            <label for="cvv">CVV *</label>
+            <input id="cvv" name="cvv" inputmode="numeric" maxlength="4" placeholder="123" autocomplete="off">
+            {% if errores.cvv %}<p class="error">{{ errores.cvv }}</p>{% endif %}
+          </div>
+        </div>
+
+        <div class="tarjetas-prueba">
+          <p class="ayuda">Tarjetas de prueba (toca para usarla):</p>
+          <button type="button" class="boton boton--borde" data-prueba="{{ tarjeta_aprobada }}">{% include "tienda/iconos/check.svg" %} Aprobada · 4242…4242</button>
+          <button type="button" class="boton boton--borde" data-prueba="{{ tarjeta_rechazada }}">Rechazada · 4000…0002</button>
+        </div>
+
+        <button type="submit" class="boton boton--acento boton--grande">{% include "tienda/iconos/tarjeta.svg" %} Pagar ${{ pedido.total|floatformat:"2u" }}</button>
+      </form>
+    </div>
+
+    <!-- ============ RESUMEN ============ -->
+    <aside class="panel resumen">
+      <h3>Pedido {{ pedido.numero }}</h3>
+      {% for item in pedido.items.all %}
+        <p class="resumen__fila">
+          <span>{{ item.cantidad }} × {{ item.nombre_producto }} <small class="ayuda">({{ item.talla }}{% if item.color %}, {{ item.color }}{% endif %})</small></span>
+          <span>${{ item.subtotal|floatformat:"2u" }}</span>
+        </p>
+      {% endfor %}
+      <hr>
+      <p class="resumen__fila"><span>Envío</span><span>{% if pedido.envio == 0 %}Gratis{% else %}${{ pedido.envio|floatformat:"2u" }}{% endif %}</span></p>
+      <p class="resumen__fila resumen__total"><span>Total</span><strong>${{ pedido.total|floatformat:"2u" }}</strong></p>
+      <p class="ayuda">{% include "tienda/iconos/escudo.svg" %} Conexión segura (HTTPS). En la versión real, el pago lo procesa una pasarela certificada.</p>
+    </aside>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Formato en vivo y vista previa de la tarjeta (solo en el navegador)
+  const num = document.getElementById("numero"), tit = document.getElementById("titular"), ven = document.getElementById("vencimiento");
+  const pintar = () => {
+    const d = num.value.replace(/\D/g, "").slice(0, 19);
+    num.value = d.replace(/(.{4})/g, "$1 ").trim();
+    document.getElementById("tv-numero").textContent = (d + "•".repeat(Math.max(0, 16 - d.length))).replace(/(.{4})/g, "$1 ").trim();
+    document.getElementById("tv-titular").textContent = tit.value.toUpperCase() || "NOMBRE DEL TITULAR";
+    let v = ven.value.replace(/\D/g, "").slice(0, 4);
+    if (v.length > 2) v = v.slice(0, 2) + "/" + v.slice(2);
+    ven.value = v;
+    document.getElementById("tv-venc").textContent = v || "MM/AA";
+  };
+  [num, tit, ven].forEach((el) => el.addEventListener("input", pintar));
+  document.querySelectorAll("[data-prueba]").forEach((b) => b.addEventListener("click", () => {
+    num.value = b.dataset.prueba;
+    if (!tit.value) tit.value = "Cliente Demo";
+    ven.value = "12/30";
+    document.getElementById("cvv").value = "123";
+    pintar();
+  }));
+  pintar();
+</script>
+{% endblock %}

@@ -54,12 +54,12 @@ class PedidoAdmin(admin.ModelAdmin):
     list_filter = ["estado", "metodo_pago", "metodo_entrega", "creado"]
     list_editable = ["estado"]
     search_fields = ["nombre", "telefono", "ciudad"]
-    readonly_fields = ["subtotal", "envio", "total", "creado"]
+    readonly_fields = ["subtotal", "envio", "total", "referencia_pago", "pagado_en", "creado"]
     inlines = [ItemPedidoInline]
     fieldsets = [
         ("Cliente", {"fields": ["nombre", "telefono", "correo"]}),
         ("Entrega", {"fields": ["metodo_entrega", "provincia", "ciudad", "sector", "direccion", "referencia"]}),
-        ("Pago", {"fields": ["metodo_pago", "subtotal", "envio", "total", "estado", "notas", "creado"]}),
+        ("Pago", {"fields": ["metodo_pago", "referencia_pago", "pagado_en", "subtotal", "envio", "total", "estado", "notas", "creado"]}),
     ]
 
     @admin.display(description="N.º pedido")

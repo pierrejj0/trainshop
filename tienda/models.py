@@ -138,8 +138,9 @@ class Pedido(models.Model):
         RETIRO = "retiro", "Retiro en el domicilio de la tienda"
 
     class MetodoPago(models.TextChoices):
-        TRANSFERENCIA = "transferencia", "Transferencia"
-        DEPOSITO = "deposito", "Depósito"
+        TARJETA = "tarjeta", "Tarjeta de crédito o débito"
+        TRANSFERENCIA = "transferencia", "Transferencia bancaria"
+        DEPOSITO = "deposito", "Depósito bancario"
         EFECTIVO = "efectivo", "Efectivo contra entrega"
 
     # Cliente
@@ -156,7 +157,10 @@ class Pedido(models.Model):
     referencia = models.CharField(max_length=200, blank=True)
 
     # Pago y totales
-    metodo_pago = models.CharField(max_length=15, choices=MetodoPago.choices, default=MetodoPago.TRANSFERENCIA)
+    metodo_pago = models.CharField(max_length=15, choices=MetodoPago.choices, default=MetodoPago.TARJETA)
+    # Pago con tarjeta SIMULADO: solo se guarda una referencia, NUNCA datos de la tarjeta
+    referencia_pago = models.CharField("referencia del pago", max_length=30, blank=True)
+    pagado_en = models.DateTimeField("pagado el", null=True, blank=True)
     notas = models.TextField(blank=True)
     subtotal = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     envio = models.DecimalField(max_digits=10, decimal_places=2, default=0)

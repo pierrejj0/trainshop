@@ -103,6 +103,23 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
+  // ---------- Barra de categorías con flechas ----------
+  const barra = document.getElementById("barra-categorias");
+  if (barra) {
+    const marco = barra.parentElement;
+    const actualizar = () => {
+      marco.classList.toggle("hay-izq", barra.scrollLeft > 5);
+      marco.classList.toggle("hay-der", barra.scrollLeft + barra.clientWidth < barra.scrollWidth - 5);
+    };
+    marco.querySelector(".categorias-barra__flecha--izq").addEventListener("click", () => barra.scrollBy({ left: -300, behavior: "smooth" }));
+    marco.querySelector(".categorias-barra__flecha--der").addEventListener("click", () => barra.scrollBy({ left: 300, behavior: "smooth" }));
+    barra.addEventListener("scroll", actualizar);
+    window.addEventListener("resize", actualizar);
+    // si hay una categoría activa, que quede visible
+    barra.querySelector(".activa")?.scrollIntoView({ inline: "center", block: "nearest" });
+    actualizar();
+  }
+
   function ponerValor(id, valor) {
     const el = document.getElementById(id);
     if (el) el.value = valor;
@@ -118,7 +135,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const enlace = document.getElementById("pedir-whatsapp");
     if (!enlace) return;
     const d = enlace.dataset;
-    let mensaje = `Hola Train Shop! Quiero pedir:\n• ${d.producto} - $${d.precio}`;
+    let mensaje = `Hola Train Shop! Tengo una consulta sobre:\n• ${d.producto} - $${d.precio}`;
     if (colorElegido) mensaje += `\n• Color: ${colorElegido}`;
     if (tallaElegida) mensaje += `\n• Talla: ${tallaElegida}`;
     enlace.href = `https://wa.me/${d.numero}?text=${encodeURIComponent(mensaje)}`;

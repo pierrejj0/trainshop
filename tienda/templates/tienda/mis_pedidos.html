@@ -1,0 +1,41 @@
+{% extends "tienda/base.html" %}
+
+{% block titulo %}Mis pedidos · Train Shop{% endblock %}
+
+{% block contenido %}
+<section class="seccion">
+  <div class="contenedor">
+    <div class="seccion__titulo">
+      <div>
+        <p class="seccion__pre">Tus compras</p>
+        <h1>Mis pedidos</h1>
+      </div>
+      <a href="{% url 'tienda:consultar_pedido' %}">Consultar otro pedido {% include "tienda/iconos/flecha.svg" %}</a>
+    </div>
+
+    {% if pedidos %}
+      <div class="lista-pedidos">
+        {% for p in pedidos %}
+          <a href="{% url 'tienda:confirmacion' p.pk %}" class="pedido-fila">
+            <div>
+              <strong>{{ p.numero }}</strong>
+              <p class="ayuda">{{ p.creado|date:"d/m/Y H:i" }} · {{ p.items.all|length }} producto{{ p.items.all|length|pluralize }}</p>
+            </div>
+            <span class="estado-pedido estado-pedido--{{ p.estado }}">{{ p.get_estado_display }}</span>
+            <strong>${{ p.total|floatformat:"2u" }}</strong>
+            {% include "tienda/iconos/chevron.svg" %}
+          </a>
+        {% endfor %}
+      </div>
+      <p class="ayuda">Se muestran los pedidos hechos o consultados desde este navegador.</p>
+    {% else %}
+      <div class="vacio">
+        <div class="vacio__icono">{% include "tienda/iconos/caja.svg" %}</div>
+        <p>Aún no tienes pedidos en este navegador.</p>
+        <p class="ayuda">¿Compraste desde otro celular? Búscalo con tu número de pedido y teléfono.</p>
+        <a href="{% url 'tienda:consultar_pedido' %}" class="boton boton--acento">Consultar un pedido</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -16,4 +16,8 @@ urlpatterns = [
     path("carrito/actualizar/", views.carrito_actualizar, name="carrito_actualizar"),
     path("checkout/", views.checkout, name="checkout"),
     path("pedido/<int:pk>/", views.confirmacion, name="confirmacion"),
+    path("pedido/<int:pk>/pagar/", views.pagar, name="pagar"),
+    path("pedido/<int:pk>/cambiar-metodo/", views.cambiar_metodo, name="cambiar_metodo"),
+    path("mis-pedidos/", views.mis_pedidos, name="mis_pedidos"),
+    path("consultar-pedido/", views.consultar_pedido, name="consultar_pedido"),
 ]

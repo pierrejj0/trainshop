@@ -31,6 +31,7 @@
         <a href="{% url 'tienda:inicio' %}">Inicio</a>
         <a href="{% url 'tienda:catalogo' %}">Catálogo</a>
         <a href="{% url 'tienda:probador_lista' %}" class="nav__probador">Probador virtual</a>
+        <a href="{% url 'tienda:mis_pedidos' %}">Mis pedidos</a>
       </nav>
 
       <form action="{% url 'tienda:catalogo' %}" method="get" class="buscador">
@@ -45,11 +46,15 @@
 
     <!-- Barra de categorías -->
     <div class="categorias-barra">
-      <div class="contenedor categorias-barra__fila">
+      <div class="contenedor categorias-barra__marco">
+      <button type="button" class="categorias-barra__flecha categorias-barra__flecha--izq" aria-label="Ver categorías anteriores">{% include "tienda/iconos/chevron.svg" %}</button>
+      <div class="categorias-barra__fila" id="barra-categorias">
         {% for cat in categorias_menu %}
           <a href="{% url 'tienda:catalogo' %}?categoria={{ cat.slug }}"
              class="{% if categoria_actual and categoria_actual.pk == cat.pk %}activa{% endif %}">{{ cat.nombre }}</a>
         {% endfor %}
+      </div>
+      <button type="button" class="categorias-barra__flecha categorias-barra__flecha--der" aria-label="Ver más categorías">{% include "tienda/iconos/chevron.svg" %}</button>
       </div>
     </div>
   </header>
@@ -81,7 +86,7 @@
       </div>
       <div>
         <h4>Pagos</h4>
-        <p>Efectivo · Transferencia · Depósito</p>
+        <p>Tarjeta · Transferencia · Depósito · Efectivo</p>
       </div>
       <div>
         <h4>Contacto</h4>

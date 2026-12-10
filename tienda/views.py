@@ -3,9 +3,11 @@ from django.db import transaction
 from django.db.models import F, Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
+from . import pagos
 from . import probador as motor
 from .carrito import COSTO_ENVIO, CIUDAD_TIENDA, Carrito, calcular_envio
 from .forms import CheckoutForm, MedidasForm
@@ -246,7 +248,9 @@ def checkout(request):
                 return redirect("tienda:carrito")
             carrito.vaciar()
             # Guardamos qué pedidos hizo este navegador, para que solo él vea su confirmación
-            request.session["mis_pedidos"] = request.session.get("mis_pedidos", []) + [pedido.pk]
+            recordar_pedido(request, pedido)
+            if pedido.metodo_pago == Pedido.MetodoPago.TARJETA:
+                return redirect("tienda:pagar", pk=pedido.pk)  # pasarela simulada
             return redirect("tienda:confirmacion", pk=pedido.pk)
     else:
         form = CheckoutForm(initial={"provincia": "El Oro", "ciudad": CIUDAD_TIENDA})
@@ -288,19 +292,102 @@ def crear_pedido(form, items, subtotal):
     return pedido
 
 
-def confirmacion(request, pk):
+def recordar_pedido(request, pedido):
+    mis = request.session.get("mis_pedidos", [])
+    if pedido.pk not in mis:
+        request.session["mis_pedidos"] = mis + [pedido.pk]
+
+
+def pedido_del_cliente(request, pk):
+    """Solo el navegador que hizo (o consultó) el pedido puede verlo."""
     if pk not in request.session.get("mis_pedidos", []):
         raise Http404("Pedido no encontrado")
-    pedido = get_object_or_404(Pedido.objects.prefetch_related("items"), pk=pk)
+    return get_object_or_404(Pedido.objects.prefetch_related("items"), pk=pk)
 
-    # Mensaje de WhatsApp con el resumen del pedido
-    lineas = [f"Hola Train Shop! Acabo de hacer el pedido {pedido.numero}:"]
-    lineas += [f"• {i.cantidad} x {i.nombre_producto} ({i.talla}{', ' + i.color if i.color else ''}) - ${i.subtotal:.2f}"
-               for i in pedido.items.all()]
-    lineas += [f"Envío: ${pedido.envio:.2f}", f"TOTAL: ${pedido.total:.2f}",
-               f"Pago: {pedido.get_metodo_pago_display()}", f"Entrega: {pedido.get_metodo_entrega_display()}"]
-    if pedido.metodo_entrega == "domicilio":
-        lineas.append(f"Dirección: {pedido.direccion}, {pedido.ciudad}")
-    mensaje = "\n".join(lineas)
 
-    return render(request, "tienda/confirmacion.html", {"pedido": pedido, "mensaje_whatsapp": mensaje})
+# =========================================================
+#  PAGO CON TARJETA (MODO DEMOSTRACIÓN)
+# =========================================================
+def pagar(request, pk):
+    pedido = pedido_del_cliente(request, pk)
+    if pedido.metodo_pago != Pedido.MetodoPago.TARJETA or pedido.pagado_en:
+        return redirect("tienda:confirmacion", pk=pk)
+
+    errores, rechazo = {}, ""
+    datos = {"titular": "", "vencimiento": ""}
+    if request.method == "POST":
+        numero = request.POST.get("numero", "")
+        datos = {"titular": request.POST.get("titular", ""), "vencimiento": request.POST.get("vencimiento", "")}
+        errores = pagos.validar_tarjeta(numero, datos["vencimiento"], request.POST.get("cvv", ""), datos["titular"])
+        if not errores:
+            aprobado, resultado = pagos.procesar_pago_demo(numero)
+            # Los datos de la tarjeta NO se guardan: solo la referencia
+            if aprobado:
+                pedido.estado = Pedido.Estado.PAGADO
+                pedido.referencia_pago = resultado
+                pedido.pagado_en = timezone.now()
+                pedido.save(update_fields=["estado", "referencia_pago", "pagado_en"])
+                messages.success(request, "¡Pago aprobado! Tu pedido ya está confirmado.")
+                return redirect("tienda:confirmacion", pk=pk)
+            rechazo = resultado
+
+    return render(request, "tienda/pagar.html", {
+        "pedido": pedido, "errores": errores, "rechazo": rechazo, "datos": datos,
+        "tarjeta_aprobada": pagos.TARJETA_APROBADA, "tarjeta_rechazada": pagos.TARJETA_RECHAZADA,
+    })
+
+
+@require_POST
+def cambiar_metodo(request, pk):
+    """Si la tarjeta fue rechazada, el cliente puede elegir otro método."""
+    pedido = pedido_del_cliente(request, pk)
+    metodo = request.POST.get("metodo")
+    if not pedido.pagado_en and metodo in ("transferencia", "deposito", "efectivo"):
+        pedido.metodo_pago = metodo
+        pedido.save(update_fields=["metodo_pago"])
+    return redirect("tienda:confirmacion", pk=pk)
+
+
+def confirmacion(request, pk):
+    pedido = pedido_del_cliente(request, pk)
+    if pedido.metodo_pago == Pedido.MetodoPago.TARJETA and not pedido.pagado_en:
+        return redirect("tienda:pagar", pk=pk)
+
+    # WhatsApp solo para enviar el comprobante o hacer consultas
+    if pedido.metodo_pago in ("transferencia", "deposito") and pedido.estado == Pedido.Estado.PENDIENTE:
+        texto_boton = "Enviar comprobante por WhatsApp"
+        mensaje = (f"Hola Train Shop! Envío el comprobante de pago del pedido {pedido.numero} "
+                   f"por ${pedido.total:.2f}.")
+    else:
+        texto_boton = "¿Dudas? Escríbenos por WhatsApp"
+        mensaje = f"Hola Train Shop! Tengo una consulta sobre mi pedido {pedido.numero}."
+
+    pasos = ["pendiente", "pagado", "enviado", "entregado"]
+    indice = pasos.index(pedido.estado) if pedido.estado in pasos else -1
+
+    return render(request, "tienda/confirmacion.html", {
+        "pedido": pedido, "mensaje_whatsapp": mensaje, "texto_boton": texto_boton,
+        "banco": pagos.DATOS_BANCARIOS, "pasos": pasos, "indice": indice,
+    })
+
+
+# =========================================================
+#  MIS PEDIDOS y CONSULTAR PEDIDO (sin login)
+# =========================================================
+def mis_pedidos(request):
+    pedidos = Pedido.objects.filter(pk__in=request.session.get("mis_pedidos", [])).prefetch_related("items")
+    return render(request, "tienda/mis_pedidos.html", {"pedidos": pedidos})
+
+
+def consultar_pedido(request):
+    """Busca un pedido con número + teléfono (los dos deben coincidir)."""
+    error = ""
+    if request.method == "POST":
+        numero = request.POST.get("numero", "").upper().replace("TS-", "").strip()
+        telefono = pagos.solo_digitos(request.POST.get("telefono", ""))
+        pedido = Pedido.objects.filter(pk=int(numero), telefono=telefono).first() if numero.isdigit() else None
+        if pedido:
+            recordar_pedido(request, pedido)
+            return redirect("tienda:confirmacion", pk=pedido.pk)
+        error = "No encontramos un pedido con ese número y teléfono."
+    return render(request, "tienda/consultar.html", {"error": error})

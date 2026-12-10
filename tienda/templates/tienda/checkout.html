@@ -36,10 +36,19 @@
         </div>
 
         <h3>3. Pago</h3>
-        <div class="radios">
-          {% for opcion in form.metodo_pago %}<label class="radio">{{ opcion.tag }} {{ opcion.choice_label }}</label>{% endfor %}
+        <div class="radios radios--pago">
+          {% for opcion in form.metodo_pago %}
+            <label class="radio radio--pago">{{ opcion.tag }}
+              <span><strong>{{ opcion.choice_label }}</strong>
+                <small>{% if opcion.data.value == "tarjeta" %}Pago inmediato en la web (modo demostración)
+                {% elif opcion.data.value == "transferencia" %}Desde la app de tu banco; luego envías el comprobante
+                {% elif opcion.data.value == "deposito" %}En ventanilla o agente bancario; luego envías el comprobante
+                {% else %}Pagas al recibir o retirar tu pedido{% endif %}</small>
+              </span>
+            </label>
+          {% endfor %}
         </div>
-        <p class="ayuda">Al confirmar te mostraremos cómo completar el pago. No guardamos datos de tarjetas.</p>
+        <p class="ayuda">{% include "tienda/iconos/escudo.svg" %} No guardamos datos de tarjetas.</p>
         {% include "tienda/includes/campo.html" with campo=form.notas %}
       </div>
 
@@ -56,7 +65,7 @@
         <p class="resumen__fila"><span>Subtotal</span><strong id="subtotal" data-valor="{{ subtotal|floatformat:'2u' }}">${{ subtotal|floatformat:"2u" }}</strong></p>
         <p class="resumen__fila"><span>Envío</span><strong id="envio">—</strong></p>
         <p class="resumen__fila resumen__total"><span>Total</span><strong id="total">${{ subtotal|floatformat:"2u" }}</strong></p>
-        <button type="submit" class="boton boton--acento boton--grande">Confirmar pedido</button>
+        <button type="submit" class="boton boton--acento boton--grande">Confirmar pedido {% include "tienda/iconos/flecha.svg" %}</button>
         <a href="{% url 'tienda:carrito' %}" class="enlace">&larr; Volver al carrito</a>
       </aside>
     </form>
