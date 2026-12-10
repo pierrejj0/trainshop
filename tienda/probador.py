@@ -32,11 +32,25 @@ MEDIDAS = {
                 "Mide alrededor de la rodilla con la pierna estirada."),
 }
 
+# Cómo se nombra cada medida dentro de una frase: "Tu cintura (85 cm)..."
+NOMBRE_EN_FRASE = {
+    "pecho": "contorno de pecho",
+    "cintura": "cintura",
+    "mano": "contorno de mano",
+    "brazo": "contorno de brazo",
+    "rodilla": "contorno de rodilla",
+}
+
 ESTADOS = {
     "ajustado": "Te quedaría ajustado",
     "ideal": "Te quedaría ideal",
     "holgado": "Te quedaría holgado",
 }
+
+
+def cm(valor):
+    """85.0 -> '85' ; 85.5 -> '85.5' (sin ceros innecesarios)."""
+    return f"{float(valor):g}"
 
 
 def estado_de_talla(talla, medida):
@@ -48,7 +62,7 @@ def estado_de_talla(talla, medida):
     return "ideal"
 
 
-def recomendar(producto, medida):
+def recomendar(producto, medida, clave="cintura"):
     """Devuelve un diccionario con la talla recomendada y el detalle de todas las tallas.
     Devuelve None si el producto no tiene tabla de tallas con medidas."""
     tallas = sorted(
@@ -75,6 +89,16 @@ def recomendar(producto, medida):
     else:  # cae en un hueco entre dos rangos -> la siguiente talla
         recomendada = next(t for t in tallas if t.medida_min > medida)
 
+    # Frase que explica POR QUÉ se recomienda esa talla
+    nombre = NOMBRE_EN_FRASE.get(clave, "medida")
+    rango = f"{cm(recomendada.medida_min)}–{cm(recomendada.medida_max)} cm"
+    if recomendada.medida_min <= medida <= recomendada.medida_max:
+        explicacion = f"Tu {nombre} ({cm(medida)} cm) está dentro del rango de la talla {recomendada.nombre} ({rango})."
+    elif medida < recomendada.medida_min:
+        explicacion = f"Tu {nombre} ({cm(medida)} cm) es menor al rango de la talla {recomendada.nombre} ({rango})."
+    else:
+        explicacion = f"Tu {nombre} ({cm(medida)} cm) es mayor al rango de la talla {recomendada.nombre} ({rango})."
+
     if recomendada.stock == 0:
         nota += " Esta talla está agotada por ahora; escríbenos para reservarla."
 
@@ -91,7 +115,7 @@ def recomendar(producto, medida):
             "nombre": t.nombre,
             "estado": estado_de_talla(t, medida),
             "texto": ESTADOS[estado_de_talla(t, medida)],
-            "rango": f"{t.medida_min:g}–{t.medida_max:g} cm",
+            "rango": f"{cm(t.medida_min)}–{cm(t.medida_max)} cm",
             "stock": t.stock,
             "izq": round(pct(t.medida_min), 2),
             "ancho": round(pct(t.medida_max) - pct(t.medida_min), 2),
@@ -102,6 +126,7 @@ def recomendar(producto, medida):
 
     return {
         "talla": recomendada,
+        "explicacion": explicacion,
         "nota": nota.strip(),
         "detalle": detalle,
         "marcador": round(pct(medida), 2),

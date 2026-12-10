@@ -7,27 +7,53 @@
 <section class="hero">
   <div class="contenedor hero__fila">
     <div class="hero__texto">
-      <p class="hero__pre">Implementos deportivos · Accesorios para gimnasio</p>
+      <p class="hero__pre">Implementos deportivos · Ropa · Accesorios</p>
       <h1>ENTRENA CON<br><span>LO MEJOR</span></h1>
-      <p>Guantes, cinturones, straps, rodilleras y más. Encuentra tu talla ideal con nuestro <strong>probador virtual</strong>.</p>
+      <p>Cinturones, guantes, rodilleras, straps y ropa deportiva. Elige tu talla con nuestro probador de medidas y recibe tu pedido en Machala sin costo de envío.</p>
       <div class="hero__botones">
-        <a href="{% url 'tienda:catalogo' %}" class="boton boton--acento">Ver catálogo</a>
-        <a href="{% url 'tienda:probador_lista' %}" class="boton boton--borde">Probador virtual</a>
+        <a href="{% url 'tienda:catalogo' %}" class="boton boton--acento">Ver catálogo {% include "tienda/iconos/flecha.svg" %}</a>
+        <a href="#destacados" class="boton boton--borde">Lo más pedido</a>
       </div>
     </div>
-    <div class="hero__logo">
-      <img src="{% static 'tienda/img/logo.jpg' %}" alt="Train Shop">
+
+    <!-- Carrusel de fotos (cambia solo, con efecto de desvanecido) -->
+    <div class="hero__visual">
+      <div class="swiper hero-carrusel">
+        <div class="swiper-wrapper">
+          <div class="swiper-slide"><img src="{% static 'tienda/img/hero-negro.jpg' %}" alt="Cinturón Primate Boost negro"></div>
+          <div class="swiper-slide"><img src="{% static 'tienda/img/hero-rosa.jpg' %}" alt="Cinturón Primate Boost rosa"></div>
+          <div class="swiper-slide"><img src="{% static 'tienda/img/hero-lila.jpg' %}" alt="Cinturón Primate Boost lila"></div>
+        </div>
+      </div>
+      <a href="{% url 'tienda:detalle' 'cinturon-primate-boost' %}" class="hero__etiqueta">
+        <span class="hero__etiqueta-nuevo">Nuevo</span>
+        <span><strong>Cinturón Primate Boost</strong><small>3 colores · tallas XS a XL</small></span>
+        {% include "tienda/iconos/chevron.svg" %}
+      </a>
     </div>
   </div>
 </section>
 
-<!-- ============ CARRUSEL DE DESTACADOS ============ -->
+<!-- ============ BENEFICIOS ============ -->
+<section class="franja-beneficios">
+  <div class="contenedor franja-beneficios__grid">
+    <div>{% include "tienda/iconos/camion.svg" %}<p><strong>Envío gratis</strong><span>en Machala</span></p></div>
+    <div>{% include "tienda/iconos/casa.svg" %}<p><strong>Retiro sin costo</strong><span>en el domicilio de la tienda</span></p></div>
+    <div>{% include "tienda/iconos/regla.svg" %}<p><strong>Tu talla exacta</strong><span>con el probador de medidas</span></p></div>
+    <div>{% include "tienda/iconos/escudo.svg" %}<p><strong>Compra segura</strong><span>tus datos protegidos</span></p></div>
+  </div>
+</section>
+
+<!-- ============ DESTACADOS ============ -->
 {% if destacados %}
-<section class="seccion">
+<section class="seccion" id="destacados">
   <div class="contenedor">
     <div class="seccion__titulo">
-      <h2>Destacados</h2>
-      <a href="{% url 'tienda:catalogo' %}">Ver todo &rarr;</a>
+      <div>
+        <p class="seccion__pre">Lo más pedido</p>
+        <h2>Destacados</h2>
+      </div>
+      <a href="{% url 'tienda:catalogo' %}">Ver todo {% include "tienda/iconos/flecha.svg" %}</a>
     </div>
 
     <div class="swiper carrusel-destacados">
@@ -49,47 +75,55 @@
 <!-- ============ CATEGORÍAS ============ -->
 <section class="seccion seccion--oscura">
   <div class="contenedor">
-    <div class="seccion__titulo"><h2>Categorías</h2></div>
+    <div class="seccion__titulo">
+      <div>
+        <p class="seccion__pre">Encuentra lo que buscas</p>
+        <h2>Categorías</h2>
+      </div>
+    </div>
     <div class="grid-categorias">
-      {% for cat in categorias_menu %}
-        <a href="{% url 'tienda:catalogo' %}?categoria={{ cat.slug }}" class="categoria-chip">{{ cat.nombre }}</a>
+      {% for item in categorias %}
+        <a href="{% url 'tienda:catalogo' %}?categoria={{ item.categoria.slug }}" class="categoria-card">
+          {% if item.foto %}<img src="{{ item.foto }}" alt="" loading="lazy">{% endif %}
+          <span class="categoria-card__texto">
+            <strong>{{ item.categoria.nombre }}</strong>
+            <small>{{ item.total }} producto{{ item.total|pluralize }}</small>
+          </span>
+        </a>
       {% endfor %}
     </div>
   </div>
 </section>
 
-<!-- ============ PROBADOR VIRTUAL (adelanto) ============ -->
+<!-- ============ PROBADOR VIRTUAL ============ -->
 <section class="seccion" id="probador">
   <div class="contenedor probador-teaser">
     <div>
-      <p class="hero__pre">Nuevo</p>
-      <h2>Probador virtual</h2>
-      <p>Ingresa tus medidas una sola vez y te recomendamos la talla ideal de cada producto: cinturones, guantes y ropa deportiva.</p>
-      <ol class="pasos">
-        <li>Elige un producto</li>
-        <li>Pulsa <strong>"Probar virtualmente"</strong></li>
-        <li>Ingresa tus medidas o sube una foto</li>
-        <li>Recibe tu talla recomendada</li>
+      <p class="seccion__pre">Probador virtual</p>
+      <h2>¿No sabes tu talla?</h2>
+      <p>Mídete una vez y te decimos qué talla te queda mejor en cinturones, guantes, rodilleras y ropa. Te mostramos si te quedaría ideal, ajustada u holgada.</p>
+      <ol class="pasos-teaser">
+        <li><span>1</span>Elige un producto</li>
+        <li><span>2</span>Ingresa tu medida</li>
+        <li><span>3</span>Recibe tu talla ideal</li>
       </ol>
-      <a href="{% url 'tienda:probador_lista' %}" class="boton boton--acento">Probar ahora</a>
+      <a href="{% url 'tienda:probador_lista' %}" class="boton boton--acento">Probar ahora {% include "tienda/iconos/flecha.svg" %}</a>
     </div>
     <div class="silueta-demo" aria-hidden="true">
-      <svg viewBox="0 0 120 260">
-        <circle cx="60" cy="25" r="18"/>
-        <path d="M30 55 h60 l10 70 h-14 l-6-45 v70 h-40 v-70 l-6 45 h-14 z"/>
-        <rect class="zona" x="34" y="120" width="52" height="14" rx="4"/>
-        <path d="M40 175 h18 v80 h-18 z M62 175 h18 v80 h-18 z"/>
-      </svg>
+      {% include "tienda/includes/silueta.html" with clave="cintura" %}
     </div>
   </div>
 </section>
 
-<!-- ============ NUEVOS ============ -->
-<section class="seccion">
+<!-- ============ LO NUEVO ============ -->
+<section class="seccion seccion--oscura">
   <div class="contenedor">
     <div class="seccion__titulo">
-      <h2>Lo nuevo</h2>
-      <a href="{% url 'tienda:catalogo' %}">Ver todo &rarr;</a>
+      <div>
+        <p class="seccion__pre">Recién llegados</p>
+        <h2>Lo nuevo</h2>
+      </div>
+      <a href="{% url 'tienda:catalogo' %}">Ver todo {% include "tienda/iconos/flecha.svg" %}</a>
     </div>
     <div class="grid-productos">
       {% for p in nuevos %}

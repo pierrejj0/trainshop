@@ -8,7 +8,8 @@
         <div class="tarjeta__sin-foto">Sin foto</div>
       {% endif %}
     {% endwith %}
-    {% if p.en_oferta %}<span class="etiqueta etiqueta--oferta">Oferta</span>{% endif %}
+    {% if p.en_oferta %}<span class="etiqueta etiqueta--oferta">Oferta</span>
+    {% else %}{% with total=p.stock_total %}{% if total == 0 %}<span class="etiqueta etiqueta--agotado">Agotado</span>{% elif total <= 5 %}<span class="etiqueta etiqueta--oferta">Últimas unidades</span>{% endif %}{% endwith %}{% endif %}
     {% if p.tipo_medida != "ninguna" and p.tipo_medida != "unica" %}
       <span class="etiqueta etiqueta--probador">Probador</span>
     {% endif %}

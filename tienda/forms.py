@@ -13,10 +13,11 @@ class MedidasForm(forms.Form):
     peso = forms.DecimalField(label="Peso (kg)", min_value=30, max_value=200,
                               decimal_places=1, required=False)
     medida = forms.DecimalField(label="Medida (cm)", decimal_places=1)
-    consentimiento = forms.BooleanField(
-        label="Autorizo guardar mis medidas en este navegador para probar otros productos. "
-              "Puedo borrarlas cuando quiera.",
-        error_messages={"required": "Necesitamos tu autorización para usar tus medidas."},
+    # Opcional: la talla se calcula igual; solo se GUARDAN las medidas si el cliente lo autoriza
+    guardar = forms.BooleanField(
+        label="Guardar mis medidas en este navegador para probar otros productos "
+              "(puedes borrarlas cuando quieras).",
+        required=False,
     )
 
     def configurar(self, etiqueta, minimo, maximo):

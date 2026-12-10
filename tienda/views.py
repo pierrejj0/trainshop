@@ -25,14 +25,21 @@ def productos_activos():
     return (
         Producto.objects.filter(activo=True)
         .select_related("categoria")
-        .prefetch_related("fotos")
+        .prefetch_related("fotos", "tallas")
     )
 
 
 def inicio(request):
+    # Cada categoría con la foto de uno de sus productos (para las tarjetas de categorías)
+    categorias = []
+    for cat in Categoria.objects.prefetch_related("productos__fotos"):
+        foto = next((f.imagen.url for p in cat.productos.all() if p.activo for f in p.fotos.all()[:1]), None)
+        categorias.append({"categoria": cat, "foto": foto, "total": sum(1 for p in cat.productos.all() if p.activo)})
+
     contexto = {
         "destacados": productos_activos().filter(destacado=True),
         "nuevos": productos_activos()[:8],
+        "categorias": categorias,
     }
     return render(request, "tienda/inicio.html", contexto)
 
@@ -87,7 +94,8 @@ def probador(request, slug):
         return redirect("tienda:detalle", slug=slug)
 
     etiqueta, minimo, maximo, como_medir = motor.MEDIDAS[clave]
-    medidas = request.session.get("medidas", {})  # medidas guardadas de visitas anteriores
+    medidas = dict(request.session.get("medidas", {}))  # medidas guardadas de visitas anteriores
+    guardadas = bool(request.session.get("medidas"))
 
     if request.method == "POST":
         form = MedidasForm(request.POST)
@@ -98,18 +106,24 @@ def probador(request, slug):
             for extra in ("estatura", "peso"):
                 if datos[extra]:
                     medidas[extra] = float(datos[extra])
-            request.session["medidas"] = medidas
-            return redirect("tienda:probador", slug=slug)  # patrón Post/Redirect/Get
+            if datos["guardar"]:
+                # Autorizó: se guardan en la sesión para otros productos
+                request.session["medidas"] = medidas
+                return redirect("tienda:probador", slug=slug)  # patrón Post/Redirect/Get
+            # No autorizó: se calcula la talla, pero NO se guarda nada
+            guardadas = False
+        else:
+            medidas.pop(clave, None)
     else:
         form = MedidasForm(initial={
             "medida": medidas.get(clave),
             "estatura": medidas.get("estatura"),
             "peso": medidas.get("peso"),
-            "consentimiento": bool(medidas),
+            "guardar": guardadas,
         })
         form.configurar(etiqueta, minimo, maximo)
 
-    resultado = motor.recomendar(producto, medidas.get(clave)) if clave in medidas else None
+    resultado = motor.recomendar(producto, medidas.get(clave), clave) if clave in medidas else None
 
     # Primera foto de cada color (para cambiar de color en el probador)
     fotos_por_color = {}
@@ -130,6 +144,9 @@ def probador(request, slug):
         "colores": colores,
         "foto_principal": foto_principal,
         "editar": request.GET.get("editar") == "1",
+        "medidas": medidas,
+        "guardadas": guardadas,
+        "etiqueta": etiqueta,
     }
     return render(request, "tienda/probador.html", contexto)
 

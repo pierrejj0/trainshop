@@ -35,11 +35,11 @@
 
       <form action="{% url 'tienda:catalogo' %}" method="get" class="buscador">
         <input type="search" name="q" placeholder="Buscar productos..." value="{{ q|default:'' }}">
-        <button type="submit" aria-label="Buscar">&#128269;</button>
+        <button type="submit" aria-label="Buscar">{% include "tienda/iconos/buscar.svg" %}</button>
       </form>
 
       <a href="{% url 'tienda:carrito' %}" class="carrito" title="Ver carrito">
-        &#128722; <span class="carrito__contador">{{ carrito_cantidad }}</span>
+        {% include "tienda/iconos/carrito.svg" %} <span class="carrito__contador">{{ carrito_cantidad }}</span>
       </a>
     </div>
 

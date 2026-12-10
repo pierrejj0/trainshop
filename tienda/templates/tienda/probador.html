@@ -11,6 +11,13 @@
       <a href="{% url 'tienda:detalle' producto.slug %}">{{ producto.nombre }}</a>
     </p>
 
+    <!-- Pasos -->
+    <ol class="pasos-probador">
+      <li class="{% if not resultado or editar %}actual{% else %}hecho{% endif %}"><span>1</span> Ingresa tu medida</li>
+      <li class="{% if resultado and not editar %}actual{% endif %}"><span>2</span> Mira tu talla</li>
+      <li><span>3</span> Agrégala al carrito</li>
+    </ol>
+
     <div class="probador">
       <!-- ============ COLUMNA 1: MEDIDAS ============ -->
       <div class="panel">
@@ -20,48 +27,65 @@
         {% if resultado and not editar %}
           <h3>Tus medidas</h3>
           <ul class="resumen-medidas">
-            <li><span>{{ form.medida.label }}</span><strong>{{ resultado.medida|floatformat:"-1u" }} cm</strong></li>
-            {% if request.session.medidas.estatura %}<li><span>Estatura</span><strong>{{ request.session.medidas.estatura|floatformat:"-1u" }} cm</strong></li>{% endif %}
-            {% if request.session.medidas.peso %}<li><span>Peso</span><strong>{{ request.session.medidas.peso|floatformat:"-1u" }} kg</strong></li>{% endif %}
+            <li><span>{{ etiqueta }}</span><strong>{{ resultado.medida|floatformat:"-1u" }} cm</strong></li>
+            {% if medidas.estatura %}<li><span>Estatura</span><strong>{{ medidas.estatura|floatformat:"-1u" }} cm</strong></li>{% endif %}
+            {% if medidas.peso %}<li><span>Peso</span><strong>{{ medidas.peso|floatformat:"-1u" }} kg</strong></li>{% endif %}
           </ul>
-          <p class="ayuda">&#10004; Tus medidas quedan guardadas: puedes probar otros productos sin volver a escribirlas.</p>
+          {% if guardadas %}
+            <p class="ayuda">{% include "tienda/iconos/check.svg" %} Guardadas: puedes probar otros productos sin volver a escribirlas.</p>
+          {% else %}
+            <p class="ayuda">{% include "tienda/iconos/info.svg" %} No guardamos tus medidas: se usaron solo para este cálculo.</p>
+          {% endif %}
           <div class="acciones-medidas">
-            <a href="?editar=1" class="boton boton--borde">Editar medidas</a>
-            <form method="post" action="{% url 'tienda:borrar_medidas' %}">
-              {% csrf_token %}
-              <input type="hidden" name="volver" value="{% url 'tienda:probador' producto.slug %}">
-              <button type="submit" class="boton boton--texto">Borrar mis medidas</button>
-            </form>
+            <a href="?editar=1" class="boton boton--borde">Cambiar medida</a>
+            {% if guardadas %}
+              <form method="post" action="{% url 'tienda:borrar_medidas' %}">
+                {% csrf_token %}
+                <input type="hidden" name="volver" value="{% url 'tienda:probador' producto.slug %}">
+                <button type="submit" class="boton boton--texto">Borrar mis medidas</button>
+              </form>
+            {% endif %}
           </div>
         {% else %}
-          <p class="ayuda">Ingresa tus medidas y te diremos qué talla te queda mejor.</p>
+          <p class="ayuda">Solo necesitamos <strong>una medida</strong> en centímetros. Usa una cinta métrica (o un cordón y una regla).</p>
+
+          <!-- Cómo medirte: silueta con la zona marcada -->
+          <div class="guia-medida">
+            <div class="guia-medida__silueta">{% include "tienda/includes/silueta.html" %}</div>
+            <div>
+              <p class="guia-medida__titulo">{% include "tienda/iconos/regla.svg" %} ¿Cómo medirte?</p>
+              <p>{{ como_medir }}</p>
+              <p class="ayuda">La zona resaltada en la figura es donde debes medir.</p>
+            </div>
+          </div>
+
           <form method="post" class="form-medidas" novalidate>
             {% csrf_token %}
-
             <div class="campo campo--principal">
               <label for="{{ form.medida.id_for_label }}">{{ form.medida.label }} *</label>
               {{ form.medida }}
-              <p class="como-medir">&#128207; <strong>¿Cómo medirte?</strong> {{ como_medir }}</p>
               {% for e in form.medida.errors %}<p class="error">{{ e }}</p>{% endfor %}
             </div>
 
-            <div class="campos-dobles">
-              <div class="campo">
-                <label for="{{ form.estatura.id_for_label }}">{{ form.estatura.label }}</label>
-                {{ form.estatura }}
-                {% for e in form.estatura.errors %}<p class="error">{{ e }}</p>{% endfor %}
+            <details class="opcionales" {% if form.estatura.value or form.peso.value %}open{% endif %}>
+              <summary>Estatura y peso (opcional)</summary>
+              <div class="campos-dobles">
+                <div class="campo">
+                  <label for="{{ form.estatura.id_for_label }}">{{ form.estatura.label }}</label>
+                  {{ form.estatura }}
+                  {% for e in form.estatura.errors %}<p class="error">{{ e }}</p>{% endfor %}
+                </div>
+                <div class="campo">
+                  <label for="{{ form.peso.id_for_label }}">{{ form.peso.label }}</label>
+                  {{ form.peso }}
+                  {% for e in form.peso.errors %}<p class="error">{{ e }}</p>{% endfor %}
+                </div>
               </div>
-              <div class="campo">
-                <label for="{{ form.peso.id_for_label }}">{{ form.peso.label }}</label>
-                {{ form.peso }}
-                {% for e in form.peso.errors %}<p class="error">{{ e }}</p>{% endfor %}
-              </div>
-            </div>
+            </details>
 
             <label class="consentimiento">
-              {{ form.consentimiento }} <span>{{ form.consentimiento.label }}</span>
+              {{ form.guardar }} <span>{{ form.guardar.label }}</span>
             </label>
-            {% for e in form.consentimiento.errors %}<p class="error">{{ e }}</p>{% endfor %}
 
             <button type="submit" class="boton boton--acento boton--grande">Ver mi talla</button>
           </form>
@@ -71,29 +95,36 @@
       <!-- ============ COLUMNA 2: RESULTADO ============ -->
       <div class="panel panel--resultado" data-ajuste="{% for t in resultado.detalle %}{% if t.recomendada %}{{ t.estado }}{% endif %}{% endfor %}">
         {% if resultado %}
-          <p class="recomendacion">Tu talla recomendada es <span id="talla-grande">{{ resultado.talla.nombre }}</span></p>
-          {% if resultado.nota %}<p class="ayuda">{{ resultado.nota }}</p>{% endif %}
+          <div class="recomendacion">
+            <p>Tu talla recomendada</p>
+            <span id="talla-grande">{{ resultado.talla.nombre }}</span>
+          </div>
+          <p class="explicacion">{{ resultado.explicacion }}</p>
+          {% if resultado.nota %}<p class="ayuda">{% include "tienda/iconos/info.svg" %} {{ resultado.nota }}</p>{% endif %}
 
           <div class="visual">
-            <!-- Foto del producto (cambia con el color) -->
             <div class="visual__foto">
               {% if foto_principal %}<img id="foto-producto" src="{{ foto_principal }}" alt="{{ producto.nombre }}">{% endif %}
             </div>
-
-            <!-- Silueta: la zona de la medida se pinta según el ajuste -->
             <div class="visual__silueta">
               {% include "tienda/includes/silueta.html" %}
               <p id="estado-texto" class="estado estado--{% for t in resultado.detalle %}{% if t.recomendada %}{{ t.estado }}{% endif %}{% endfor %}">
                 {% for t in resultado.detalle %}{% if t.recomendada %}{{ t.texto }}{% endif %}{% endfor %}
               </p>
+              <ul class="leyenda">
+                <li><i class="punto punto--ideal"></i>Ideal</li>
+                <li><i class="punto punto--ajustado"></i>Ajustado</li>
+                <li><i class="punto punto--holgado"></i>Holgado</li>
+              </ul>
             </div>
           </div>
 
-          <!-- Barra de tallas con tu medida marcada -->
-          <h4>Comparar tallas</h4>
+          <h4>Compara con otras tallas</h4>
+          <p class="ayuda">Toca una talla para ver cómo te quedaría.</p>
           <div class="barra-tallas">
             {% for t in resultado.detalle %}
-              <div class="barra-tallas__tramo" style="left: {{ t.izq|floatformat:"2u" }}%; width: {{ t.ancho|floatformat:"2u" }}%">{{ t.nombre }}</div>
+              <div class="barra-tallas__tramo{% if t.recomendada %} barra-tallas__tramo--recomendada{% endif %}"
+                   style="left: {{ t.izq|floatformat:"2u" }}%; width: {{ t.ancho|floatformat:"2u" }}%">{{ t.nombre }}</div>
             {% endfor %}
             <div class="barra-tallas__marcador" style="left: {{ resultado.marcador|floatformat:"2u" }}%">
               <span>Tú: {{ resultado.medida|floatformat:"-1u" }} cm</span>
@@ -105,7 +136,7 @@
               <button type="button" class="talla-btn talla-probador{% if t.recomendada %} activo{% endif %}"
                       data-nombre="{{ t.nombre }}" data-estado="{{ t.estado }}" data-texto="{{ t.texto }}"
                       title="{{ t.rango }}" {% if t.stock == 0 %}data-agotada="1"{% endif %}>
-                {{ t.nombre }}
+                {{ t.nombre }}<small>{{ t.rango }}</small>
               </button>
             {% endfor %}
           </div>
@@ -122,18 +153,19 @@
           {% endif %}
 
           <div class="detalle__botones">
+            {% include "tienda/includes/form_agregar.html" with talla_inicial=resultado.talla.nombre color_inicial=colores.0.nombre %}
             <a id="pedir-whatsapp" class="boton boton--whatsapp boton--grande" target="_blank" rel="noopener"
                data-numero="{{ whatsapp }}" data-producto="{{ producto.nombre }}"
                data-precio="{{ producto.precio_final|floatformat:'2u' }}" href="https://wa.me/{{ whatsapp }}">
               Pedir talla <span id="talla-boton">{{ resultado.talla.nombre }}</span> por WhatsApp
             </a>
-            {% include "tienda/includes/form_agregar.html" with talla_inicial=resultado.talla.nombre color_inicial=colores.0.nombre %}
             <a href="{% url 'tienda:probador_lista' %}" class="boton boton--texto">Probar otro producto</a>
           </div>
         {% else %}
-          <div class="vacio">
-            {% include "tienda/includes/silueta.html" %}
-            <p>Aquí verás tu talla recomendada y cómo te quedaría cada talla.</p>
+          <div class="vacio vacio--probador">
+            <div class="silueta-espera">{% include "tienda/includes/silueta.html" %}</div>
+            <p><strong>Aquí verás tu talla recomendada</strong></p>
+            <p>y cómo te quedaría cada talla: <span class="txt-ideal">ideal</span>, <span class="txt-ajustado">ajustada</span> u <span class="txt-holgado">holgada</span>.</p>
           </div>
         {% endif %}
       </div>

@@ -49,7 +49,7 @@
           <p class="resumen__fila"><span>Subtotal</span><strong>${{ subtotal|floatformat:"2u" }}</strong></p>
           <p class="resumen__fila"><span>Envío</span><span>se calcula al finalizar</span></p>
           <p class="ayuda">
-            &#128666; Gratis en {{ ciudad_tienda }} y con retiro en domicilio.<br>
+            {% include "tienda/iconos/camion.svg" %} Gratis en {{ ciudad_tienda }} y con retiro en domicilio.<br>
             Otras ciudades: ${{ costo_envio|floatformat:"2u" }}.
           </p>
           <a href="{% url 'tienda:checkout' %}" class="boton boton--acento boton--grande">Finalizar compra</a>
@@ -57,7 +57,7 @@
       </div>
     {% else %}
       <div class="vacio">
-        <p style="font-size:3rem">&#128722;</p>
+        <div class="vacio__icono">{% include "tienda/iconos/carrito.svg" %}</div>
         <p>Tu carrito está vacío.</p>
         <a href="{% url 'tienda:catalogo' %}" class="boton boton--acento">Ver catálogo</a>
       </div>

@@ -281,3 +281,126 @@ h4 span { color: var(--blanco); }
   .tarjeta__info { padding: .7rem; }
   .tarjeta__nombre { font-size: .95rem; }
 }
+
+/* =========================================================
+   MEJORAS v2 (comentarios de usuarios)
+   ========================================================= */
+.icono { width: 1.15em; height: 1.15em; flex-shrink: 0; vertical-align: -0.2em; }
+.boton .icono { width: 1.1em; height: 1.1em; }
+.buscador button .icono { width: 18px; height: 18px; }
+.carrito { display: inline-flex; align-items: center; color: var(--blanco); }
+.carrito .icono { width: 26px; height: 26px; }
+.logo img { box-shadow: 0 0 0 2px var(--acento); }
+
+/* ---- Portada ---- */
+.hero { background: radial-gradient(ellipse at 75% 50%, #231b14 0%, var(--negro) 65%); padding: 3.5rem 0 4rem; overflow: hidden; }
+.hero__fila { grid-template-columns: 1fr 1.05fr; gap: 3rem; }
+.hero__texto h1 { font-size: clamp(2.8rem, 6.5vw, 5.4rem); letter-spacing: 1px; }
+.hero__fila > * { min-width: 0; }   /* evita que el carrusel desborde el grid */
+.hero__visual { position: relative; }
+.hero-carrusel { border-radius: 28px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.6), 0 0 0 1px var(--borde); }
+.hero-carrusel img { width: 100%; aspect-ratio: 4 / 3.3; object-fit: cover; object-position: center 40%; }
+.hero__etiqueta { position: absolute; left: -1.5rem; bottom: 1.6rem; z-index: 5; display: flex; align-items: center; gap: .9rem;
+  background: rgba(20,20,20,.88); backdrop-filter: blur(10px); border: 1px solid var(--borde); border-radius: 16px; padding: .8rem 1rem; transition: transform .2s; }
+.hero__etiqueta:hover { transform: translateY(-3px); border-color: var(--acento); }
+.hero__etiqueta span:nth-child(2) { display: grid; }
+.hero__etiqueta small { color: var(--gris); font-size: .8rem; }
+.hero__etiqueta-nuevo { background: var(--acento); color: var(--negro); font-size: .7rem; font-weight: 700; text-transform: uppercase; padding: .25rem .6rem; border-radius: 999px; }
+.hero__etiqueta > .icono { color: var(--acento); }
+
+/* ---- Franja de beneficios ---- */
+.franja-beneficios { border-top: 1px solid var(--borde); border-bottom: 1px solid var(--borde); background: var(--superficie); }
+.franja-beneficios__grid { display: grid; grid-template-columns: repeat(4, 1fr); }
+.franja-beneficios__grid > div { display: flex; align-items: center; gap: .9rem; padding: 1.4rem 1rem; }
+.franja-beneficios__grid > div + div { border-left: 1px solid var(--borde); }
+.franja-beneficios .icono { width: 34px; height: 34px; color: var(--acento); stroke-width: 1.5; }
+.franja-beneficios p { display: grid; line-height: 1.3; }
+.franja-beneficios span { color: var(--gris); font-size: .85rem; }
+
+/* ---- Secciones más separadas ---- */
+.seccion { padding: 5rem 0; }
+.seccion__titulo { align-items: flex-end; margin-bottom: 2.2rem; }
+.seccion__titulo h2 { font-size: 2.4rem; }
+.seccion__pre { color: var(--acento); font-size: .78rem; letter-spacing: 2.5px; text-transform: uppercase; font-weight: 600; margin-bottom: .3rem; }
+.seccion__titulo a { display: inline-flex; align-items: center; gap: .4rem; }
+
+/* ---- Categorías con foto ---- */
+.grid-categorias { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; }
+.categoria-card { position: relative; aspect-ratio: 4 / 3; border-radius: 18px; overflow: hidden; background: #111; border: 1px solid var(--borde); display: block; }
+.categoria-card img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s; opacity: .75; }
+.categoria-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.85) 15%, transparent 65%); }
+.categoria-card:hover img { transform: scale(1.06); opacity: 1; }
+.categoria-card__texto { position: absolute; left: 1rem; right: 1rem; bottom: .9rem; z-index: 2; display: grid; }
+.categoria-card__texto strong { font-family: var(--fuente-titulos); font-size: 1.15rem; letter-spacing: .5px; }
+.categoria-card__texto small { color: var(--acento); }
+
+/* ---- Adelanto del probador ---- */
+.probador-teaser { background: linear-gradient(135deg, #2a2119 0%, var(--superficie) 60%); border-color: #3a2f24; padding: 3rem; }
+.probador-teaser h2 { font-size: 2.6rem; }
+.pasos-teaser { list-style: none; display: flex; flex-wrap: wrap; gap: .8rem; margin: 1.5rem 0 2rem; }
+.pasos-teaser li { display: flex; align-items: center; gap: .5rem; background: rgba(0,0,0,.35); border: 1px solid var(--borde); padding: .5rem .9rem .5rem .5rem; border-radius: 999px; font-size: .9rem; }
+.pasos-teaser span, .pasos-probador span { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--acento); color: var(--negro); font-weight: 700; font-size: .8rem; }
+.silueta-demo .silueta { max-width: 190px; }
+
+/* ---- Etiquetas de stock ---- */
+.etiqueta--agotado { background: #555; }
+.stock { display: flex; align-items: center; gap: .45rem; }
+.stock--bajo { color: #ffb74d; }
+
+/* ---- Beneficios en la ficha (estilo lista) ---- */
+.beneficios { list-style: none; display: grid; grid-template-columns: 1fr; gap: 0; margin-top: 1.6rem; border: 1px solid var(--borde); border-radius: 14px; overflow: hidden; }
+.beneficios li { display: flex; gap: .9rem; align-items: flex-start; padding: .9rem 1rem; background: var(--superficie); }
+.beneficios li + li { border-top: 1px solid var(--borde); }
+.beneficios__icono { color: var(--acento); }
+.beneficios__icono .icono { width: 26px; height: 26px; }
+.beneficios strong { color: var(--blanco); font-size: .95rem; }
+.beneficios p { color: var(--gris); font-size: .85rem; margin: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .35rem !important; }
+.chips span { display: inline-flex; align-items: center; gap: .3rem; background: rgba(67,160,71,.12); color: #81c784; border-radius: 6px; padding: .15rem .5rem; font-size: .78rem; }
+.chips .icono { width: 14px; height: 14px; }
+
+/* ---- Probador v2 ---- */
+.pasos-probador { list-style: none; display: flex; gap: .6rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+.pasos-probador li { display: flex; align-items: center; gap: .5rem; color: var(--gris); font-size: .9rem; padding: .4rem .9rem .4rem .4rem; border-radius: 999px; border: 1px solid var(--borde); }
+.pasos-probador li:not(.actual):not(.hecho) span { background: var(--borde); color: var(--gris); }
+.pasos-probador li.actual { color: var(--blanco); border-color: var(--acento); }
+.pasos-probador li.hecho span { background: var(--ideal); color: #fff; }
+.guia-medida { display: grid; grid-template-columns: 90px 1fr; gap: 1rem; align-items: center; background: var(--negro); border: 1px solid var(--borde); border-radius: 14px; padding: 1rem; margin: 1rem 0; }
+.guia-medida .silueta { max-width: 80px; }
+.guia-medida__titulo { display: flex; align-items: center; gap: .4rem; font-weight: 600; color: var(--acento); margin-bottom: .3rem; }
+.guia-medida p { font-size: .9rem; color: var(--gris); }
+.opcionales summary { cursor: pointer; color: var(--gris); font-size: .9rem; margin-bottom: .6rem; }
+.opcionales[open] summary { margin-bottom: .9rem; }
+.recomendacion { display: flex; align-items: center; justify-content: space-between; gap: 1rem; background: var(--negro); border-radius: 16px; padding: 1rem 1.2rem; }
+.recomendacion p { font-size: 1.1rem; }
+.recomendacion span { margin: 0; }
+.explicacion { margin: .9rem 0 .2rem; font-size: 1rem; }
+.ayuda .icono { color: var(--acento); }
+.leyenda { list-style: none; display: flex; justify-content: center; gap: .9rem; margin-top: .7rem; font-size: .8rem; color: var(--gris); }
+.leyenda li { display: flex; align-items: center; gap: .3rem; }
+.punto { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.punto--ideal { background: var(--ideal); } .punto--ajustado { background: var(--ajustado); } .punto--holgado { background: var(--holgado); }
+.barra-tallas__tramo--recomendada { background: var(--acento); color: var(--negro); }
+.talla-probador { display: grid; line-height: 1.2; }
+.talla-probador small { font-weight: 400; font-size: .68rem; opacity: .75; }
+.vacio--probador .silueta { max-width: 150px; opacity: .8; }
+.txt-ideal { color: var(--ideal); font-weight: 600; } .txt-ajustado { color: #ff6b6b; font-weight: 600; } .txt-holgado { color: var(--holgado); font-weight: 600; }
+.vacio__icono .icono { width: 64px; height: 64px; color: var(--gris); }
+
+@media (max-width: 860px) {
+  .hero { padding: 2rem 0 3rem; }
+  .hero__fila { grid-template-columns: 1fr; gap: 2rem; }
+  .hero__visual { order: -1; }
+  .hero__etiqueta { left: .8rem; right: .8rem; bottom: .8rem; }
+  .franja-beneficios__grid { grid-template-columns: 1fr 1fr; }
+  .franja-beneficios__grid > div { padding: 1rem .6rem; }
+  .franja-beneficios__grid > div:nth-child(3) { border-left: none; }
+  .franja-beneficios__grid > div:nth-child(n+3) { border-top: 1px solid var(--borde); }
+  .franja-beneficios .icono { width: 26px; height: 26px; }
+  .seccion { padding: 3.2rem 0; }
+  .seccion__titulo h2 { font-size: 1.9rem; }
+  .grid-categorias { grid-template-columns: 1fr 1fr; gap: .7rem; }
+  .probador-teaser { padding: 1.6rem; }
+  .probador-teaser h2 { font-size: 2rem; }
+  .guia-medida { grid-template-columns: 64px 1fr; }
+}

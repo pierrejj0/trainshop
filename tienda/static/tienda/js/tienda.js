@@ -4,6 +4,18 @@
 document.addEventListener("DOMContentLoaded", () => {
   const haySwiper = typeof Swiper !== "undefined";
 
+  // ---------- Carrusel de la portada (fotos que se desvanecen) ----------
+  if (haySwiper && document.querySelector(".hero-carrusel")) {
+    new Swiper(".hero-carrusel", {
+      effect: "fade",
+      fadeEffect: { crossFade: true },
+      loop: true,
+      speed: 900,
+      autoplay: { delay: 3000, disableOnInteraction: false },
+      allowTouchMove: false,
+    });
+  }
+
   // ---------- Carrusel de destacados (página de inicio) ----------
   if (haySwiper && document.querySelector(".carrusel-destacados")) {
     new Swiper(".carrusel-destacados", {
@@ -68,6 +80,16 @@ document.addEventListener("DOMContentLoaded", () => {
       tallaElegida = boton.dataset.nombre;
       ponerTexto("talla-elegida", tallaElegida);
       ponerValor("input-talla", tallaElegida);
+
+      // En la ficha: stock de la talla elegida
+      const stock = document.getElementById("stock-texto");
+      if (stock && boton.dataset.stock !== undefined) {
+        const n = parseInt(boton.dataset.stock, 10);
+        stock.className = "stock" + (n === 0 ? " stock--agotado" : n <= 5 ? " stock--bajo" : "");
+        stock.textContent = n === 0 ? `Talla ${tallaElegida} agotada`
+          : n <= 5 ? `¡Solo quedan ${n} en talla ${tallaElegida}!`
+          : `Disponible en talla ${tallaElegida}`;
+      }
 
       // En el probador: muestra cómo le queda ESTA talla y pinta la silueta
       if (boton.dataset.estado) {

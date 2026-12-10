@@ -66,16 +66,20 @@
             {% for talla in producto.tallas.all %}
               <button type="button"
                       class="talla-btn{% if producto.tallas.all|length == 1 %} activo{% endif %}"
-                      data-nombre="{{ talla.nombre }}"
+                      data-nombre="{{ talla.nombre }}" data-stock="{{ talla.stock }}"
                       {% if talla.medida_min %}title="{{ talla.medida_min|floatformat }}–{{ talla.medida_max|floatformat }} cm"{% endif %}
                       {% if talla.stock == 0 %}disabled{% endif %}>{{ talla.nombre }}</button>
             {% endfor %}
           </div>
         {% endif %}
 
-        <p class="stock {% if producto.stock_total == 0 %}stock--agotado{% endif %}">
-          {% if producto.stock_total > 0 %}&#10004; Disponible{% else %}Agotado{% endif %}
-        </p>
+        {% with total=producto.stock_total %}
+          <p id="stock-texto" class="stock{% if total == 0 %} stock--agotado{% elif total <= 5 %} stock--bajo{% endif %}">
+            {% if total == 0 %}Agotado
+            {% elif total <= 5 %}{% include "tienda/iconos/caja.svg" %} ¡Últimas {{ total }} unidades!
+            {% else %}{% include "tienda/iconos/check.svg" %} Disponible{% endif %}
+          </p>
+        {% endwith %}
 
         <div class="detalle__botones">
           {% if producto.tipo_medida != "ninguna" and producto.tipo_medida != "unica" %}
@@ -112,11 +116,22 @@
           </div>
         {% endif %}
 
-        <div class="beneficios">
-          <div><span>&#128666;</span><p><strong>Envío gratis</strong> en Machala</p></div>
-          <div><span>&#127968;</span><p><strong>Retiro</strong> en domicilio</p></div>
-          <div><span>&#128179;</span><p><strong>Pago</strong> por transferencia o efectivo</p></div>
-        </div>
+        <ul class="beneficios">
+          <li>
+            <span class="beneficios__icono">{% include "tienda/iconos/camion.svg" %}</span>
+            <div><strong>Envío gratis en Machala</strong><p>Otras ciudades: $3.00</p></div>
+          </li>
+          <li>
+            <span class="beneficios__icono">{% include "tienda/iconos/casa.svg" %}</span>
+            <div><strong>Retiro sin costo</strong><p>En el domicilio de la tienda</p></div>
+          </li>
+          <li>
+            <span class="beneficios__icono">{% include "tienda/iconos/escudo.svg" %}</span>
+            <div><strong>Compra segura</strong>
+              <p class="chips"><span>{% include "tienda/iconos/check.svg" %} Datos protegidos</span><span>{% include "tienda/iconos/check.svg" %} Sin guardar tarjetas</span></p>
+            </div>
+          </li>
+        </ul>
       </div>
     </div>
   </div>
