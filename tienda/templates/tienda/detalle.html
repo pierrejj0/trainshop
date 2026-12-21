@@ -29,10 +29,11 @@
           <div class="swiper galeria-miniaturas">
             <div class="swiper-wrapper">
               {% for foto in producto.fotos.all %}
-                <div class="swiper-slide"><img src="{{ foto.imagen.url }}" alt=""></div>
+                <div class="swiper-slide" data-color="{{ foto.color_id|default:'' }}"><img src="{{ foto.imagen.url }}" alt=""></div>
               {% endfor %}
             </div>
           </div>
+          <p class="aviso-color" id="aviso-color" hidden>{% include "tienda/iconos/info.svg" %} Aún no tenemos foto de este color; mostramos otro como referencia.</p>
         {% else %}
           <div class="tarjeta__sin-foto detalle__sin-foto">Sin fotos todavía</div>
         {% endif %}
@@ -49,10 +50,10 @@
         <p>{{ producto.descripcion }}</p>
 
         {% if producto.colores.all %}
-          <h4>Color: <span id="color-elegido">{{ producto.colores.all.0.nombre }}</span></h4>
+          <h4>Color: <span id="color-elegido">{{ color_inicial.nombre }}</span></h4>
           <div class="opciones">
             {% for color in producto.colores.all %}
-              <button type="button" class="color-btn{% if forloop.first %} activo{% endif %}"
+              <button type="button" class="color-btn{% if color.pk == color_inicial.pk %} activo{% endif %}"
                       style="--c: {{ color.codigo_hex }}"
                       data-color-id="{{ color.pk }}" data-nombre="{{ color.nombre }}"
                       title="{{ color.nombre }}"></button>
@@ -88,9 +89,9 @@
             </a>
           {% endif %}
           {% if producto.tallas.all|length == 1 %}
-            {% include "tienda/includes/form_agregar.html" with talla_inicial=producto.tallas.all.0.nombre color_inicial=producto.colores.all.0.nombre %}
+            {% include "tienda/includes/form_agregar.html" with talla_inicial=producto.tallas.all.0.nombre color_inicial=color_inicial.nombre %}
           {% else %}
-            {% include "tienda/includes/form_agregar.html" with color_inicial=producto.colores.all.0.nombre %}
+            {% include "tienda/includes/form_agregar.html" with color_inicial=color_inicial.nombre %}
           {% endif %}
           <a id="pedir-whatsapp" class="boton boton--whatsapp boton--grande" target="_blank" rel="noopener"
              data-numero="{{ whatsapp }}" data-producto="{{ producto.nombre }}"
@@ -120,10 +121,6 @@
           <li>
             <span class="beneficios__icono">{% include "tienda/iconos/camion.svg" %}</span>
             <div><strong>Envío gratis en Machala</strong><p>Otras ciudades: $3.00</p></div>
-          </li>
-          <li>
-            <span class="beneficios__icono">{% include "tienda/iconos/casa.svg" %}</span>
-            <div><strong>Retiro sin costo</strong><p>En el domicilio de la tienda</p></div>
           </li>
           <li>
             <span class="beneficios__icono">{% include "tienda/iconos/escudo.svg" %}</span>

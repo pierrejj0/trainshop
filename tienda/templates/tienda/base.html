@@ -92,12 +92,15 @@
         <h4>Contacto</h4>
         <p>
           <a href="https://wa.me/{{ whatsapp }}" target="_blank" rel="noopener">WhatsApp</a> ·
-          <a href="{{ instagram }}" target="_blank" rel="noopener">@trainshop.ec</a>
+          <a href="{{ instagram }}" target="_blank" rel="noopener" class="footer__ig">{% include "tienda/iconos/instagram.svg" %} @trainshop.ec</a>
         </p>
       </div>
     </div>
     <p class="footer__copy">© Train Shop · Proyecto Expoferia</p>
   </footer>
+
+  <!-- Botón flotante de Instagram -->
+  <a href="{{ instagram }}" class="instagram-flotante" target="_blank" rel="noopener" aria-label="Síguenos en Instagram">{% include "tienda/iconos/instagram.svg" %}</a>
 
   <!-- Botón flotante de WhatsApp -->
   <a href="https://wa.me/{{ whatsapp }}" class="whatsapp-flotante" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp">

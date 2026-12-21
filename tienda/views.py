@@ -74,7 +74,14 @@ def detalle_producto(request, slug):
     relacionados = (
         productos_activos().filter(categoria=producto.categoria).exclude(pk=producto.pk)[:4]
     )
-    contexto = {"producto": producto, "relacionados": relacionados}
+    # Color inicial: el de la primera foto que tenga color (así la foto y el color coinciden)
+    colores = list(producto.colores.all())
+    con_foto = {f.color_id for f in producto.fotos.all() if f.color_id}
+    color_inicial = next((f.color for f in producto.fotos.all() if f.color_id), None) or (colores[0] if colores else None)
+    contexto = {
+        "producto": producto, "relacionados": relacionados,
+        "color_inicial": color_inicial, "colores_con_foto": con_foto,
+    }
     return render(request, "tienda/detalle.html", contexto)
 
 

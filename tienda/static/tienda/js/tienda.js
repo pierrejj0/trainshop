@@ -47,8 +47,38 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  // ---------- Galería filtrada por color ----------
+  // Guardamos todas las fotos una vez y mostramos solo las del color elegido
+  // (más las fotos generales, que no tienen color).
+  const todasPrincipal = [...document.querySelectorAll(".galeria-principal .swiper-slide")].map((s) => s.outerHTML);
+  const todasMini = [...document.querySelectorAll(".galeria-miniaturas .swiper-slide")].map((s) => s.outerHTML);
+  const colorDe = (html) => (html.match(/data-color="([^"]*)"/) || [])[1] || "";
+
+  function filtrarGaleria(colorId) {
+    const elegir = (lista) => lista.filter((h) => colorDe(h) === colorId);
+    let principal = elegir(todasPrincipal);
+    let mini = elegir(todasMini);
+    const aviso = document.getElementById("aviso-color");
+    if (principal.length === 0) {            // no hay foto de ese color: mostramos todas
+      principal = todasPrincipal; mini = todasMini;
+      if (aviso) aviso.hidden = false;
+    } else {
+      const generales = (lista) => lista.filter((h) => colorDe(h) === "");
+      principal = principal.concat(generales(todasPrincipal));
+      mini = mini.concat(generales(todasMini));
+      if (aviso) aviso.hidden = true;
+    }
+    galeria.thumbs.swiper.removeAllSlides();
+    galeria.thumbs.swiper.appendSlide(mini);
+    galeria.removeAllSlides();
+    galeria.appendSlide(principal);
+    galeria.slideTo(0, 0);
+  }
+
   // ---------- Selección de color y talla ----------
   let colorElegido = document.querySelector(".color-btn.activo")?.dataset.nombre || "";
+  const colorInicial = document.querySelector(".color-btn.activo")?.dataset.colorId;
+  if (galeria && colorInicial) filtrarGaleria(colorInicial);
   let tallaElegida = document.querySelector(".talla-btn.activo")?.dataset.nombre || "";
 
   document.querySelectorAll(".color-btn").forEach((boton) => {
@@ -63,12 +93,8 @@ document.addEventListener("DOMContentLoaded", () => {
       const foto = document.getElementById("foto-producto");
       if (foto && boton.dataset.foto) foto.src = boton.dataset.foto;
 
-      // Si hay una foto de ese color, el carrusel salta a ella
-      if (galeria) {
-        const slides = [...document.querySelectorAll(".galeria-principal .swiper-slide")];
-        const indice = slides.findIndex((s) => s.dataset.color === boton.dataset.colorId);
-        if (indice >= 0) galeria.slideTo(indice);
-      }
+      // En la ficha: la galería muestra solo las fotos de ese color
+      if (galeria) filtrarGaleria(boton.dataset.colorId);
       actualizarWhatsapp();
     });
   });

@@ -477,3 +477,46 @@ h4 span { color: var(--blanco); }
   .categorias-barra__flecha { width: 36px; }
   .nav { flex-wrap: wrap; gap: .4rem 1rem; }
 }
+
+/* ---- Beneficios de la ficha: dos columnas (envío | compra segura) ---- */
+ul.beneficios { display: grid; grid-template-columns: 1fr 1fr; gap: 0; background: var(--superficie); }
+ul.beneficios li { background: transparent; border: none; text-align: left; }
+ul.beneficios li + li { border-top: none; border-left: 1px solid var(--borde); }
+ul.beneficios li div { background: none; border: none; padding: 0; border-radius: 0; text-align: left; font-size: inherit; }
+ul.beneficios li > span.beneficios__icono { display: flex; font-size: inherit; margin: .1rem 0 0; }
+ul.beneficios .chips span { display: inline-flex; font-size: .78rem; margin: 0; }
+@media (max-width: 520px) {
+  ul.beneficios { grid-template-columns: 1fr; }
+  ul.beneficios li + li { border-left: none; border-top: 1px solid var(--borde); }
+}
+.franja-beneficios__grid { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 860px) {
+  .franja-beneficios__grid { grid-template-columns: 1fr; }
+  .franja-beneficios__grid > div + div { border-left: none; border-top: 1px solid var(--borde); }
+  .franja-beneficios__grid > div:nth-child(3) { border-left: none; }
+}
+.aviso-color { display: flex; gap: .4rem; align-items: center; color: var(--gris); font-size: .85rem; margin-top: .6rem; }
+.aviso-color .icono { color: var(--acento); }
+.instagram-flotante { position: fixed; right: 1.55rem; bottom: 5.4rem; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; z-index: 60;
+  color: #fff; background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fd5949 45%, #d6249f 60%, #285AEB 90%); box-shadow: 0 6px 20px rgba(0,0,0,.4); transition: transform .15s; }
+.instagram-flotante:hover { transform: scale(1.08); }
+.instagram-flotante .icono { width: 24px; height: 24px; }
+.footer__ig { display: inline-flex; align-items: center; gap: .3rem; }
+
+/* ---- Probador con foto (IA) ---- */
+.modos { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; background: var(--negro); padding: .3rem; border-radius: 14px; margin: 1rem 0; }
+.modo { display: flex; align-items: center; justify-content: center; gap: .4rem; border: none; background: none; color: var(--gris); padding: .7rem .5rem; border-radius: 10px; cursor: pointer; font: inherit; font-size: .88rem; font-weight: 600; }
+.modo.activo { background: var(--superficie); color: var(--blanco); box-shadow: 0 0 0 1px var(--acento); }
+.modo__ia { background: var(--acento); color: var(--negro); font-size: .65rem; padding: .1rem .4rem; border-radius: 999px; }
+#probador-foto { display: grid; gap: .9rem; }
+#probador-foto[hidden] { display: none; }
+.pf-consejos { list-style: none; display: flex; flex-wrap: wrap; gap: .4rem; }
+.pf-consejos li { background: var(--negro); border: 1px solid var(--borde); border-radius: 999px; padding: .3rem .8rem; font-size: .8rem; color: var(--gris); }
+.pf-subir { cursor: pointer; }
+.pf-estado { font-size: .9rem; min-height: 1.2em; }
+.pf-estado.error { color: #ff6b6b; }
+.pf-estado.ok { color: #81c784; }
+.pf-lienzo { max-width: 100%; border-radius: 14px; margin-inline: auto; display: block; }
+.pf-resultado { background: var(--negro); border: 1px solid var(--acento); border-radius: 14px; padding: 1rem; text-align: center; display: grid; gap: .3rem; }
+.pf-resultado[hidden] { display: none; }
+.pf-resultado strong { font-family: var(--fuente-titulos); font-size: 2.4rem; color: var(--acento); }

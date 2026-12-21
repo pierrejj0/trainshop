@@ -1,7 +1,12 @@
+import re
+
 from django import forms
 from django.core.validators import MaxValueValidator, MinValueValidator
 
 from .models import Pedido
+
+SOLO_LETRAS = re.compile(r"[A-Za-zÁÉÍÓÚÜÑáéíóúüñ' ]{2,}")
+CELULAR_EC = re.compile(r"09\d{8}")   # celulares de Ecuador: 09 + 8 dígitos
 
 
 class MedidasForm(forms.Form):
@@ -42,16 +47,43 @@ class CheckoutForm(forms.ModelForm):
             "metodo_entrega": forms.RadioSelect,
             "metodo_pago": forms.RadioSelect,
             "notas": forms.Textarea(attrs={"rows": 2, "placeholder": "Ej: entregar después de las 5 pm"}),
-            "telefono": forms.TextInput(attrs={"placeholder": "09XXXXXXXX", "inputmode": "tel"}),
+            "nombre": forms.TextInput(attrs={"placeholder": "Nombre y apellido", "autocomplete": "name"}),
+            "telefono": forms.TextInput(attrs={"placeholder": "09XXXXXXXX", "inputmode": "tel", "maxlength": "13", "autocomplete": "tel"}),
+            "correo": forms.EmailInput(attrs={"placeholder": "tucorreo@ejemplo.com", "autocomplete": "email"}),
             "provincia": forms.TextInput(attrs={"placeholder": "El Oro"}),
             "ciudad": forms.TextInput(attrs={"placeholder": "Machala"}),
         }
 
+    def clean_nombre(self):
+        nombre = " ".join(self.cleaned_data["nombre"].split())  # quita espacios dobles
+        if not SOLO_LETRAS.fullmatch(nombre):
+            raise forms.ValidationError("Usa solo letras y espacios.")
+        if len(nombre.split()) < 2:
+            raise forms.ValidationError("Escribe tu nombre y apellido.")
+        return nombre.title()
+
     def clean_telefono(self):
         telefono = "".join(c for c in self.cleaned_data["telefono"] if c.isdigit())
-        if len(telefono) < 9:
-            raise forms.ValidationError("Escribe un número válido, por ejemplo 0991234567.")
+        if telefono.startswith("593"):          # +593 99 123 4567 -> 0991234567
+            telefono = "0" + telefono[3:]
+        if not CELULAR_EC.fullmatch(telefono):
+            raise forms.ValidationError("Escribe un celular de Ecuador de 10 dígitos, por ejemplo 0991234567.")
         return telefono
+
+    def clean_correo(self):
+        return self.cleaned_data["correo"].strip().lower()
+
+    def _texto(self, campo):
+        valor = " ".join(self.cleaned_data.get(campo, "").split())
+        if valor and not SOLO_LETRAS.fullmatch(valor):
+            raise forms.ValidationError("Usa solo letras y espacios.")
+        return valor.title()
+
+    def clean_provincia(self):
+        return self._texto("provincia")
+
+    def clean_ciudad(self):
+        return self._texto("ciudad")
 
     def clean(self):
         datos = super().clean()

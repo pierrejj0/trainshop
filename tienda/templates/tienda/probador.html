@@ -2,6 +2,19 @@
 
 {% block titulo %}Probador virtual · {{ producto.nombre }} · Train Shop{% endblock %}
 
+{% block scripts %}
+{% load static %}
+<script>
+  // Pestañas: "Ya sé mi medida" / "Usar una foto"
+  document.querySelectorAll(".modo").forEach((b) => b.addEventListener("click", () => {
+    document.querySelectorAll(".modo").forEach((x) => x.classList.toggle("activo", x === b));
+    document.querySelectorAll("[data-panel]").forEach((p) => { p.hidden = p.dataset.panel !== b.dataset.modo; });
+  }));
+  window.TS_MEDIAPIPE_BUNDLE = "{% static 'tienda/vendor/mediapipe/vision_bundle.mjs' %}";
+</script>
+<script type="module" src="{% static 'tienda/js/probador_foto.js' %}"></script>
+{% endblock %}
+
 {% block contenido %}
 <section class="seccion">
   <div class="contenedor">
@@ -47,6 +60,14 @@
             {% endif %}
           </div>
         {% else %}
+          {% if clave == "pecho" or clave == "cintura" %}
+            <div class="modos" role="tablist">
+              <button type="button" class="modo activo" data-modo="manual" role="tab">{% include "tienda/iconos/regla.svg" %} Ya sé mi medida</button>
+              <button type="button" class="modo" data-modo="foto" role="tab">{% include "tienda/iconos/camara.svg" %} No la sé: usar una foto <span class="modo__ia">IA</span></button>
+            </div>
+          {% endif %}
+
+          <div data-panel="manual">
           <p class="ayuda">Solo necesitamos <strong>una medida</strong> en centímetros. Usa una cinta métrica (o un cordón y una regla).</p>
 
           <!-- Cómo medirte: silueta con la zona marcada -->
@@ -89,6 +110,42 @@
 
             <button type="submit" class="boton boton--acento boton--grande">Ver mi talla</button>
           </form>
+          </div>
+
+          {% if clave == "pecho" or clave == "cintura" %}
+          <!-- ============ ESTIMAR CON FOTO (IA) ============ -->
+          <div data-panel="foto" id="probador-foto" data-clave="{{ clave }}" hidden>
+            <p class="ayuda">Una inteligencia artificial detecta tu postura en la foto y estima tu {% if clave == "pecho" %}contorno de pecho{% else %}cintura{% endif %} usando tu estatura.</p>
+            <ul class="pf-consejos">
+              <li>De frente y de <strong>pies a cabeza</strong></li>
+              <li>Ropa ajustada y buena luz</li>
+              <li>Brazos un poco separados del cuerpo</li>
+            </ul>
+            <div class="campos-dobles">
+              <div class="campo">
+                <label for="pf-estatura">Tu estatura (cm) *</label>
+                <input id="pf-estatura" type="number" inputmode="decimal" min="120" max="220" step="0.5" placeholder="Ej: 165" value="{{ medidas.estatura|default:''|floatformat:'-1u' }}">
+              </div>
+              <div class="campo">
+                <label for="pf-peso">Peso (kg, opcional)</label>
+                <input id="pf-peso" type="number" inputmode="decimal" min="30" max="200" step="0.5" placeholder="Mejora la precisión" value="{{ medidas.peso|default:''|floatformat:'-1u' }}">
+              </div>
+            </div>
+            <label class="boton boton--acento boton--grande pf-subir">
+              {% include "tienda/iconos/camara.svg" %} Tomar o elegir foto
+              <input id="pf-archivo" type="file" accept="image/*" hidden>
+            </label>
+            <p class="ayuda">{% include "tienda/iconos/escudo.svg" %} Tu foto se analiza en tu dispositivo y <strong>no se sube a internet</strong>.</p>
+            <p id="pf-estado" class="pf-estado" aria-live="polite"></p>
+            <canvas id="pf-lienzo" class="pf-lienzo" hidden></canvas>
+            <div id="pf-resultado" class="pf-resultado" hidden>
+              <p>{% if clave == "pecho" %}Contorno de pecho{% else %}Cintura{% endif %} estimado</p>
+              <strong><span id="pf-valor"></span> cm</strong>
+              <p class="ayuda">Es una aproximación (±4 cm). Si puedes, confírmala con una cinta métrica.</p>
+              <button type="button" id="pf-usar" class="boton boton--acento boton--grande">Usar esta medida {% include "tienda/iconos/flecha.svg" %}</button>
+            </div>
+          </div>
+          {% endif %}
         {% endif %}
       </div>
 
