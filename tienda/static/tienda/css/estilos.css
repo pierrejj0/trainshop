@@ -520,3 +520,13 @@ ul.beneficios .chips span { display: inline-flex; font-size: .78rem; margin: 0; 
 .pf-resultado { background: var(--negro); border: 1px solid var(--acento); border-radius: 14px; padding: 1rem; text-align: center; display: grid; gap: .3rem; }
 .pf-resultado[hidden] { display: none; }
 .pf-resultado strong { font-family: var(--fuente-titulos); font-size: 2.4rem; color: var(--acento); }
+
+.pf-opciones { display: flex; flex-wrap: wrap; gap: .6rem; }
+.pf-opciones .boton { flex: 1 1 160px; }
+#pf-vivo { justify-self: start; display: inline-flex; gap: .4rem; align-items: center; }
+.pf-video-box { display: grid; gap: .7rem; }
+.pf-video-box[hidden] { display: none; }
+.pf-video-marco { position: relative; border-radius: 14px; overflow: hidden; background: #000; }
+.pf-video-marco video { width: 100%; max-height: 420px; object-fit: contain; display: block; }
+.pf-cuenta { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--fuente-titulos); font-size: 6rem; color: #fff; text-shadow: 0 4px 20px rgba(0,0,0,.7); }
+.pf-cuenta[hidden] { display: none; }

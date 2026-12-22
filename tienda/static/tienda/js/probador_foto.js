@@ -88,29 +88,31 @@ if (raiz) {
 
   const mostrar = (texto, tipo = "") => { estado.textContent = texto; estado.className = "pf-estado " + tipo; };
 
-  $("#pf-archivo").addEventListener("change", async (e) => {
-    const archivo = e.target.files[0];
-    resultado.hidden = true;
+  const leerEstatura = () => {
     const estatura = parseFloat($("#pf-estatura").value);
-    const peso = parseFloat($("#pf-peso").value) || null;
     if (!(estatura >= 120 && estatura <= 220)) {
       mostrar("Primero escribe tu estatura (entre 120 y 220 cm).", "error");
-      e.target.value = "";
-      return;
+      return null;
     }
-    if (!archivo) return;
+    return estatura;
+  };
 
+  // Analiza una imagen (foto subida) o un lienzo (foto de la cámara en vivo)
+  async function analizar(fuente, ancho, alto) {
+    resultado.hidden = true;
+    const estatura = leerEstatura();
+    if (!estatura) return;
+    const peso = parseFloat($("#pf-peso").value) || null;
     try {
+      dibujar(fuente, ancho, alto);
       mostrar("Cargando la inteligencia artificial… (solo la primera vez)");
-      const img = await cargarImagen(archivo);
-      dibujar(img);
       const det = await obtenerDetector();
       mostrar("Analizando tu postura…");
-      const r = det.detect(img);
+      const r = det.detect(fuente);
       if (!r.landmarks?.length) throw new Error("No encontramos a una persona en la foto. Prueba con otra.");
       const puntos = r.landmarks[0];
       dibujarPuntos(puntos);
-      const medidas = estimarMedidas(puntos, estatura, img.naturalWidth, img.naturalHeight, peso);
+      const medidas = estimarMedidas(puntos, estatura, ancho, alto, peso);
       const valor = medidas[clave];
       $("#pf-valor").textContent = valor;
       resultado.dataset.valor = valor;
@@ -120,6 +122,91 @@ if (raiz) {
       console.error(err);
       mostrar(err.message || "No pudimos analizar la foto. Revisa tu conexión e intenta otra vez.", "error");
     }
+  }
+
+  // Foto desde la cámara del celular o desde la galería
+  raiz.querySelectorAll(".pf-input").forEach((input) => input.addEventListener("change", async (e) => {
+    const archivo = e.target.files[0];
+    e.target.value = "";                  // permite elegir la misma foto otra vez
+    if (!archivo || !leerEstatura()) return;
+    try {
+      const img = await cargarImagen(archivo);
+      analizar(img, img.naturalWidth, img.naturalHeight);
+    } catch (err) {
+      mostrar(err.message, "error");
+    }
+  }));
+
+  // ---------- Cámara en vivo con temporizador ----------
+  const caja = $("#pf-video-box");
+  const video = $("#pf-video");
+  const cuenta = $("#pf-cuenta");
+  let stream = null;
+  let modoCamara = "user";               // "user" = frontal, "environment" = trasera
+  let temporizador = null;
+
+  async function abrirCamara() {
+    cerrarCamara();
+    if (!navigator.mediaDevices?.getUserMedia) {
+      mostrar("Tu navegador no permite usar la cámara aquí. Usa \"Tomar foto\".", "error");
+      return;
+    }
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: modoCamara, width: { ideal: 1280 }, height: { ideal: 1280 } }, audio: false,
+      });
+      video.srcObject = stream;
+      await video.play();
+      caja.hidden = false;
+      mostrar("");
+    } catch (err) {
+      console.error(err);
+      mostrar("No pudimos abrir la cámara. Revisa que hayas dado permiso.", "error");
+    }
+  }
+
+  function cerrarCamara() {
+    clearInterval(temporizador);
+    cuenta.hidden = true;
+    stream?.getTracks().forEach((t) => t.stop());
+    stream = null;
+    caja.hidden = true;
+  }
+
+  $("#pf-vivo").addEventListener("click", () => { if (leerEstatura()) abrirCamara(); });
+
+  // En computadora el navegador ignora "capture" y abre los archivos:
+  // ahí "Tomar foto" abre directamente la cámara en vivo de la página.
+  const esComputadora = window.matchMedia("(pointer: fine)").matches && !("ontouchstart" in window);
+  if (esComputadora) {
+    $("#pf-camara").closest("label").addEventListener("click", (e) => {
+      e.preventDefault();
+      if (leerEstatura()) abrirCamara();
+    });
+  }
+  $("#pf-cerrar").addEventListener("click", cerrarCamara);
+  $("#pf-girar").addEventListener("click", () => {
+    modoCamara = modoCamara === "user" ? "environment" : "user";
+    abrirCamara();
+  });
+  $("#pf-iniciar").addEventListener("click", () => {
+    let n = 10;
+    cuenta.textContent = n;
+    cuenta.hidden = false;
+    clearInterval(temporizador);
+    temporizador = setInterval(() => {
+      n -= 1;
+      cuenta.textContent = n;
+      if (n > 0) return;
+      clearInterval(temporizador);
+      // Captura el cuadro actual del video en un lienzo
+      const foto = document.createElement("canvas");
+      foto.width = video.videoWidth;
+      foto.height = video.videoHeight;
+      foto.getContext("2d").drawImage(video, 0, 0);
+      cerrarCamara();
+      analizar(foto, foto.width, foto.height);
+    }, 1000);
   });
 
   // Pasar la medida estimada al formulario normal
@@ -142,11 +229,11 @@ if (raiz) {
     });
   }
 
-  function dibujar(img) {
-    const ancho = Math.min(360, img.naturalWidth);
+  function dibujar(fuente, anchoOrig, altoOrig) {
+    const ancho = Math.min(360, anchoOrig);
     lienzo.width = ancho;
-    lienzo.height = Math.round(img.naturalHeight * (ancho / img.naturalWidth));
-    lienzo.getContext("2d").drawImage(img, 0, 0, lienzo.width, lienzo.height);
+    lienzo.height = Math.round(altoOrig * (ancho / anchoOrig));
+    lienzo.getContext("2d").drawImage(fuente, 0, 0, lienzo.width, lienzo.height);
     lienzo.hidden = false;
   }
 

@@ -131,10 +131,31 @@
                 <input id="pf-peso" type="number" inputmode="decimal" min="30" max="200" step="0.5" placeholder="Mejora la precisión" value="{{ medidas.peso|default:''|floatformat:'-1u' }}">
               </div>
             </div>
-            <label class="boton boton--acento boton--grande pf-subir">
-              {% include "tienda/iconos/camara.svg" %} Tomar o elegir foto
-              <input id="pf-archivo" type="file" accept="image/*" hidden>
-            </label>
+            <div class="pf-opciones">
+              <label class="boton boton--acento pf-subir">
+                {% include "tienda/iconos/camara.svg" %} Tomar foto
+                <input id="pf-camara" class="pf-input" type="file" accept="image/*" capture="environment" hidden>
+              </label>
+              <label class="boton boton--borde pf-subir">
+                Subir de la galería
+                <input id="pf-archivo" class="pf-input" type="file" accept="image/*" hidden>
+              </label>
+            </div>
+            <button type="button" id="pf-vivo" class="boton boton--texto">{% include "tienda/iconos/camara.svg" %} Usar cámara con temporizador (10 s)</button>
+
+            <!-- Cámara en vivo con cuenta regresiva -->
+            <div id="pf-video-box" class="pf-video-box" hidden>
+              <div class="pf-video-marco">
+                <video id="pf-video" playsinline muted></video>
+                <span id="pf-cuenta" class="pf-cuenta" hidden></span>
+              </div>
+              <p class="ayuda">Apoya el celular o la laptop, aléjate hasta que se vea tu cuerpo completo y presiona "Iniciar".</p>
+              <div class="pf-opciones">
+                <button type="button" id="pf-iniciar" class="boton boton--acento">Iniciar (10 s)</button>
+                <button type="button" id="pf-girar" class="boton boton--borde">Cambiar cámara</button>
+                <button type="button" id="pf-cerrar" class="boton boton--texto">Cancelar</button>
+              </div>
+            </div>
             <p class="ayuda">{% include "tienda/iconos/escudo.svg" %} Tu foto se analiza en tu dispositivo y <strong>no se sube a internet</strong>.</p>
             <p id="pf-estado" class="pf-estado" aria-live="polite"></p>
             <canvas id="pf-lienzo" class="pf-lienzo" hidden></canvas>
