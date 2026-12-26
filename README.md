@@ -79,12 +79,6 @@ Abre `http://127.0.0.1:8000` para ver la tienda y `http://127.0.0.1:8000/admin` 
 
 El avance del proyecto está documentado día a día en [`docs/bitacora/`](docs/bitacora/).
 
-## 🗺️ Próximas mejoras
-
-- Integración con una pasarela de pago real.
-- Cálculo de envío por ciudad.
-- Pruebas unitarias.
-
 ---
 
 👤 **Jean Pierre Jiménez Bajaña** — Estudiante de Ingeniería de Software (UNEMI)
